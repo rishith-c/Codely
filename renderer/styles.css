@@ -183,6 +183,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .rail-spacer { flex: 1; }
 
 /* ---------- side panel ---------- */
+.side.collapsed { display: none; }
 .side {
   width: 290px; flex: 0 0 290px;
   background: var(--bg-side);
@@ -623,14 +624,44 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
    ============================================================ */
 .editor-host { display: flex; }
 #lesson-reader {
-  width: 46%; min-width: 380px; max-width: 640px;
+  width: 54%; min-width: 400px;
   overflow-y: auto;
   background: var(--bg-side);
-  border-right: 1px solid var(--border);
-  padding: 34px 38px 80px;
+  padding: 26px 40px 80px;
   position: relative;
   z-index: 6;
 }
+#reader-resizer {
+  width: 5px; flex: 0 0 5px; cursor: col-resize;
+  background: var(--border);
+  transition: background 0.12s var(--ease-out);
+  z-index: 7;
+}
+#reader-resizer:hover, #reader-resizer.dragging { background: var(--accent); }
+.editor-host.no-reader #reader-resizer { display: none; }
+
+/* expanded reading mode: reader takes the whole editor area */
+.editor-host.reader-full #lesson-reader { width: 100% !important; min-width: 0; }
+.editor-host.reader-full #monaco-mount, .editor-host.reader-full #reader-resizer { display: none; }
+.editor-host.reader-full #lesson-reader { padding-left: max(40px, calc(50% - 380px)); padding-right: max(40px, calc(50% - 380px)); }
+
+/* reader top bar: crumb + window controls */
+.reader-bar {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 0 16px;
+  position: sticky; top: -26px;
+  background: var(--bg-side);
+  padding: 6px 0;
+  z-index: 8;
+}
+.reader-bar .reader-crumb { margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rb-btn {
+  background: transparent; border: none; color: var(--muted);
+  padding: 5px 6px; border-radius: var(--radius-sm);
+  display: inline-flex; align-items: center;
+}
+.rb-btn:hover { color: var(--text-bright); background: var(--bg-hover); }
+.rb-btn .codicon { font-size: 14px; }
 #monaco-mount { position: relative; flex: 1; }
 .editor-host.no-reader #lesson-reader { display: none; }
 
@@ -640,25 +671,25 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 #lesson-reader h1 {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: 38px; line-height: 1.1;
+  font-size: 44px; line-height: 1.1;
   letter-spacing: 0.01em;
   color: var(--text-bright);
   margin: 0 0 10px;
 }
 #lesson-reader .reader-sub {
-  font-size: 15.5px; color: var(--muted); line-height: 1.6;
+  font-size: 16.5px; color: var(--muted); line-height: 1.6;
   margin: 0 0 26px;
 }
 #lesson-reader h2 {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: 24px;
+  font-size: 27px;
   color: var(--text-bright);
   margin: 34px 0 12px;
   padding-top: 18px;
   border-top: 1px solid var(--border);
 }
-#lesson-reader .reader-body { font-size: 14.5px; line-height: 1.75; color: var(--text); }
+#lesson-reader .reader-body { font-size: 15.5px; line-height: 1.8; color: var(--text); }
 #lesson-reader .reader-body b { color: var(--text-bright); }
 #lesson-reader .reader-body code, #lesson-reader td code {
   font-family: var(--font-code); font-size: 12.5px;

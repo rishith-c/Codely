@@ -39,13 +39,63 @@
     if (path !== activeLessonFile) hideReader();
   };
 
-  function showReader() { host().classList.remove('no-reader'); }
+  function showReader() {
+    host().classList.remove('no-reader');
+    const saved = C.state.settings?.readerWidth;
+    if (saved) reader().style.width = saved + 'px';
+  }
   function hideReader() {
     host().classList.add('no-reader');
+    host().classList.remove('reader-full');
     activeLessonFile = null;
     activePack = null; activeIndex = -1; practicePack = null;
     C.renderLearn();
   }
+
+  // crumb + expand/close window controls at the top of the reader
+  function readerBar(...crumbChildren) {
+    const expanded = host().classList.contains('reader-full');
+    const expandBtn = C.el('button', {
+      class: 'rb-btn', title: expanded ? 'Back to split view' : 'Expand the lesson (reading mode)',
+      onclick: () => {
+        host().classList.toggle('reader-full');
+        const on = host().classList.contains('reader-full');
+        expandBtn.innerHTML = `<i class="codicon codicon-${on ? 'screen-normal' : 'screen-full'}"></i>`;
+        expandBtn.title = on ? 'Back to split view' : 'Expand the lesson (reading mode)';
+      }
+    }, C.el('i', { class: `codicon codicon-${expanded ? 'screen-normal' : 'screen-full'}` }));
+    return C.el('div', { class: 'reader-bar' },
+      C.el('div', { class: 'reader-crumb' }, ...crumbChildren),
+      expandBtn,
+      C.el('button', { class: 'rb-btn', title: 'Close the lesson', onclick: () => hideReader() },
+        C.el('i', { class: 'codicon codicon-close' })));
+  }
+
+  // draggable splitter between reader and editor; width persists
+  (function wireResizer() {
+    const rz = document.getElementById('reader-resizer');
+    if (!rz) return;
+    rz.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      rz.classList.add('dragging');
+      const move = (ev) => {
+        const rect = host().getBoundingClientRect();
+        const w = Math.min(Math.max(ev.clientX - rect.left, 360), rect.width - 360);
+        reader().style.width = w + 'px';
+      };
+      const up = () => {
+        rz.classList.remove('dragging');
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        if (C.state.settings) {
+          C.state.settings.readerWidth = Math.round(reader().getBoundingClientRect().width);
+          C.saveSettings();
+        }
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+  })();
 
   // ============================================================
   // Learn side panel — curriculum tree
@@ -156,7 +206,7 @@
 
     const crumbPack = C.el('a', { onclick: () => C.openPractice(pack) }, pack.name);
     r.append(
-      C.el('div', { class: 'reader-crumb' }, crumbPack, `  ›  Lesson ${index + 1} of ${pack.lessons.length}`),
+      readerBar(crumbPack, `  ›  Lesson ${index + 1} of ${pack.lessons.length}`),
       C.el('h1', {}, lesson.title + (done ? ' ✓' : '')),
       C.el('p', { class: 'reader-sub' }, pack.tagline + ` · +${lesson.xp} XP`),
       C.el('div', { class: 'reader-body', html: C.mdLite(lesson.explain) }));
@@ -229,7 +279,7 @@
     });
 
     r.append(
-      C.el('div', { class: 'reader-crumb' }, `${pack.name}  ›  Practice`),
+      readerBar(`${pack.name}  ›  Practice`),
       C.el('h1', {}, 'Practice problems'),
       C.el('p', { class: 'reader-sub' }, `Apply what you learned in ${pack.name}. Click a problem to open its starter file — hints are inside. Mark it done when your solution runs.`),
       C.el('table', { class: 'practice-table' },

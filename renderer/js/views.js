@@ -4,7 +4,14 @@
 
 (function (C) {
 
-  C.switchView = function (view) {
+  C.switchView = function (view, opts = {}) {
+    const side = document.getElementById('side-panel');
+    const current = document.querySelector('.rail-btn.active')?.dataset.view;
+    if (opts.fromRail && view === current && !side.classList.contains('collapsed')) {
+      side.classList.add('collapsed');   // VS Code behavior: re-click collapses the panel
+      return;
+    }
+    side.classList.remove('collapsed');
     document.querySelectorAll('.rail-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
     document.querySelectorAll('.side-view').forEach((v) => v.classList.add('hidden'));
     const host = document.getElementById('view-' + view);
@@ -18,7 +25,7 @@
 
   C.bootViews = function () {
     document.querySelectorAll('.rail-btn').forEach((b) =>
-      b.addEventListener('click', () => C.switchView(b.dataset.view)));
+      b.addEventListener('click', () => C.switchView(b.dataset.view, { fromRail: true })));
     document.querySelectorAll('[data-quick]').forEach((b) =>
       b.addEventListener('click', () => C.quickCreate(b.dataset.quick)));
   };
