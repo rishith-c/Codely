@@ -95,6 +95,25 @@
     C.toast('File created', C.fileHint(safe) || 'Write some code and press Run.');
   }
 
+  // One-click "just let me code" files from the empty state
+  const QUICK_STARTERS = {
+    py: '# Your Python playground — write code and press Run.\n\nprint("Hello!")\n',
+    js: '// Your JavaScript playground — write code and press Run.\n\nconsole.log("Hello!");\n',
+    html: '<!DOCTYPE html>\n<html>\n<body>\n  <h1>My page</h1>\n</body>\n</html>\n'
+  };
+
+  C.quickCreate = async function (ext) {
+    let name;
+    for (let i = 1; i < 100; i++) {
+      name = `playground-${i}.${ext}`;
+      if (!(await window.codley.fs.exists(name))) break;
+    }
+    await window.codley.fs.write(name, QUICK_STARTERS[ext] || '');
+    await C.refreshExplorer();
+    await C.openFile(name);
+    C.toast('File created', 'Write some code and press Run — Pip is right there if you get stuck.');
+  };
+
   async function newFolderFlow() {
     const name = await C.modalPrompt({
       title: 'New folder',

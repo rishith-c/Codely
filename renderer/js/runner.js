@@ -60,6 +60,7 @@
     stopBtn.classList.remove('hidden');
     runStatus.textContent = 'running…';
     runStatus.className = 'run-status';
+    if (C.setStatus) C.setStatus('Running…', 'run');
     appendMeta(`Running ${file}…`);
 
     const stdin = document.getElementById('stdin-box').value;
@@ -77,14 +78,17 @@
     if (result.preview) {
       runStatus.textContent = 'preview opened';
       runStatus.classList.add('ok');
+      if (C.setStatus) C.setStatus('Preview opened', 'ok');
       appendMeta('Opened your page in the preview window. Edit your code and press Run again to refresh it.', 'ok');
     } else if (result.error) {
       runStatus.textContent = 'couldn\'t run';
       runStatus.classList.add('bad');
+      if (C.setStatus) C.setStatus("Couldn't run", 'bad');
       appendMeta(`Codley couldn't start the program: ${result.error}`);
     } else if (result.timedOut) {
       runStatus.textContent = 'stopped (too long)';
       runStatus.classList.add('bad');
+      if (C.setStatus) C.setStatus('Stopped — ran too long', 'bad');
       showFriendly({
         title: 'Your program ran for more than 20 seconds, so Codley paused it',
         why: 'Usually this means a loop never finished, or the program is waiting for input that never arrived.',
@@ -93,10 +97,12 @@
     } else if (result.code !== 0) {
       runStatus.textContent = `finished with an error`;
       runStatus.classList.add('bad');
+      if (C.setStatus) C.setStatus('Finished with an error — see below', 'bad');
       handleError();
     } else {
       runStatus.textContent = `done in ${(result.durationMs / 1000).toFixed(1)}s ✓`;
       runStatus.classList.add('ok');
+      if (C.setStatus) C.setStatus(`Done in ${(result.durationMs / 1000).toFixed(1)}s`, 'ok');
       if (!lastStdout.trim()) {
         appendMeta('The program finished but printed nothing. Add a print to see something here.');
       } else {

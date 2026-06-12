@@ -58,6 +58,7 @@
   C.addXP = function (amount) {
     C.state.progress.xp += amount;
     document.getElementById('xp-count').textContent = C.state.progress.xp;
+    if (C.setStatusXP) C.setStatusXP(C.state.progress.xp);
     if (C.state.progress.xp >= 100) C.grantAward('xp-100');
     C.saveProgress();
   };

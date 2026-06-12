@@ -18,6 +18,7 @@
 
     document.getElementById('app').classList.remove('hidden');
     document.getElementById('xp-count').textContent = C.state.progress.xp;
+    C.setStatusXP(C.state.progress.xp);
 
     if (firstLaunch) {
       await C.runOnboarding();

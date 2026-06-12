@@ -73,12 +73,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .app { display: flex; flex-direction: column; height: 100vh; }
 
 .topbar {
-  height: 44px;
-  flex: 0 0 44px;
+  height: 35px;
+  flex: 0 0 35px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12px 0 84px; /* room for macOS traffic lights */
+  padding: 0 8px 0 78px; /* room for macOS traffic lights */
   background: var(--bg-side);
   border-bottom: 1px solid var(--border);
   -webkit-app-region: drag;
@@ -98,23 +98,23 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .top-actions { display: flex; gap: 8px; align-items: center; }
 
 .btn {
-  border: 1px solid var(--border-strong);
-  background: var(--bg-input);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text);
-  border-radius: var(--radius);
-  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  padding: 3px 10px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 30px;
+  gap: 6px;
+  min-height: 26px;
   transition: background 0.12s var(--ease-out), border-color 0.12s var(--ease-out);
 }
 .btn:hover { background: var(--bg-hover); }
 .btn:active { background: var(--bg-active); }
 
-.btn-run { padding: 6px 18px; font-weight: 600; }
+.btn-run { padding: 3px 12px; }
 .btn-run .codicon { color: var(--green); font-size: 15px; }
 .btn-run.running { color: var(--muted); }
 .btn-run.running .codicon { color: var(--muted); }
@@ -158,26 +158,23 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
 /* ---------- activity bar ---------- */
 .rail {
-  width: 64px; flex: 0 0 64px;
-  display: flex; flex-direction: column; align-items: center;
-  gap: 2px; padding: 8px 0;
+  width: 48px; flex: 0 0 48px;
+  display: flex; flex-direction: column; align-items: stretch;
   background: var(--bg-side);
   border-right: 1px solid var(--border);
 }
 .rail-btn {
-  width: 56px; padding: 8px 0 5px;
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  width: 48px; height: 48px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: transparent; border: none;
   border-left: 2px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   color: var(--faint);
-  font-size: 10px; font-weight: 500;
-  transition: color 0.12s var(--ease-out);
 }
-.rail-btn .codicon { font-size: 22px; }
+.rail-btn span { display: none; }
+.rail-btn .codicon { font-size: 24px; }
 .rail-btn:hover { color: var(--text-bright); }
-.rail-btn.active { color: var(--text-bright); }
-.rail-btn.active .codicon { color: var(--accent); }
+.rail-btn.active { color: var(--text-bright); border-left-color: var(--accent); }
 .rail-spacer { flex: 1; }
 
 /* ---------- side panel ---------- */
@@ -318,7 +315,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   background: var(--bg-side);
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
-  min-height: 36px;
+  min-height: 35px;
 }
 .tab {
   display: inline-flex; align-items: center; gap: 7px;
@@ -672,6 +669,28 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 300; }
+
+/* ---------- status bar (VS Code) ---------- */
+.statusbar {
+  height: 22px; flex: 0 0 22px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg-side);
+  border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--muted);
+  padding: 0 4px;
+}
+.statusbar .sb-group { display: flex; align-items: center; height: 100%; }
+.statusbar .sb-item {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 0 8px; height: 100%;
+}
+.statusbar .sb-item .codicon { font-size: 13px; }
+.statusbar .sb-item.ok { color: var(--green); }
+.statusbar .sb-item.bad { color: var(--error); }
+
+/* empty-state quick actions */
+.empty-actions { display: flex; gap: 8px; margin-top: 18px; }
+.empty-actions .side-btn { width: auto; padding: 7px 14px; }
 
 .modal-back {
   position: fixed; inset: 0; z-index: 150;

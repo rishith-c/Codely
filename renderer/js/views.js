@@ -19,6 +19,27 @@
   C.bootViews = function () {
     document.querySelectorAll('.rail-btn').forEach((b) =>
       b.addEventListener('click', () => C.switchView(b.dataset.view)));
+    document.querySelectorAll('[data-quick]').forEach((b) =>
+      b.addEventListener('click', () => C.quickCreate(b.dataset.quick)));
+  };
+
+  // ---------- status bar ----------
+
+  C.setStatus = function (text, cls) {
+    const el = document.getElementById('sb-status');
+    if (!el) return;
+    el.innerHTML = `<i class="codicon codicon-${cls === 'bad' ? 'error' : cls === 'run' ? 'loading codicon-modifier-spin' : 'check'}"></i> ${C.esc(text)}`;
+    el.className = 'sb-item' + (cls === 'ok' ? ' ok' : cls === 'bad' ? ' bad' : '');
+  };
+
+  C.setStatusLang = function (label) {
+    const el = document.getElementById('sb-lang');
+    if (el) el.textContent = label || '';
+  };
+
+  C.setStatusXP = function (xp) {
+    const el = document.getElementById('sb-xp');
+    if (el) el.innerHTML = `<i class="codicon codicon-star-full"></i> ${xp} XP`;
   };
 
   // ---------- Build (templates) ----------

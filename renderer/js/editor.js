@@ -90,6 +90,8 @@
     document.getElementById('editor-empty').classList.add('hidden');
     renderTabs();
     document.getElementById('crumb').textContent = '›  ' + relPath;
+    const LANG_LABELS = { python: 'Python', javascript: 'JavaScript', html: 'HTML', css: 'CSS', cpp: 'C++', c: 'C', java: 'Java', json: 'JSON', markdown: 'Markdown', plaintext: 'Plain Text' };
+    if (C.setStatusLang) C.setStatusLang(LANG_LABELS[langFor(relPath)] || '');
     document.querySelectorAll('.tree-row[data-path]').forEach((r) =>
       r.classList.toggle('active', r.dataset.path === relPath));
     editor.focus();

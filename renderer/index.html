@@ -73,7 +73,12 @@
           <div class="editor-empty" id="editor-empty">
             <div class="empty-mascot"><i class="codicon codicon-file-code"></i></div>
             <h2>Ready when you are</h2>
-            <p>Pick a lesson on the left, or open one of your files.<br/>Everything here is safe to try — you can't break anything.</p>
+            <p>Pick a lesson on the left, or jump straight into code.<br/>Everything here is safe to try — you can't break anything.</p>
+            <div class="empty-actions">
+              <button class="side-btn" data-quick="py"><i class="codicon codicon-play"></i> New Python file</button>
+              <button class="side-btn" data-quick="js"><i class="codicon codicon-play"></i> New JavaScript file</button>
+              <button class="side-btn" data-quick="html"><i class="codicon codicon-globe"></i> New web page</button>
+            </div>
           </div>
           <div id="monaco-mount"></div>
         </div>
@@ -130,6 +135,16 @@
         </form>
       </aside>
     </div>
+
+    <footer class="statusbar">
+      <div class="sb-group">
+        <span class="sb-item" id="sb-status"><i class="codicon codicon-check"></i> Ready</span>
+      </div>
+      <div class="sb-group">
+        <span class="sb-item" id="sb-lang"></span>
+        <span class="sb-item" id="sb-xp"><i class="codicon codicon-star-full"></i> 0 XP</span>
+      </div>
+    </footer>
 
     <div id="toast-zone"></div>
     <canvas id="confetti" width="0" height="0"></canvas>
