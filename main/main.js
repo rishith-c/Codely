@@ -80,7 +80,7 @@ function killRunning() {
 function spawnStreamed(cmd, args, opts, stdinText) {
   return new Promise((resolve) => {
     const started = Date.now();
-    const proc = spawn(cmd, args, { ...opts, env: { ...process.env, PYTHONIOENCODING: 'utf8' } });
+    const proc = spawn(cmd, args, { ...opts, env: { ...process.env, PYTHONIOENCODING: 'utf8', ...(opts.env || {}) } });
     runningProc = proc;
     let killedByTimeout = false;
     const timer = setTimeout(() => {
@@ -120,7 +120,7 @@ async function runFile(relFile, stdinText) {
         return await spawnStreamed('python3', ['-u', abs], { cwd }, stdinText);
       case '.js':
       case '.mjs':
-        return await spawnStreamed(process.execPath, [abs], { cwd, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }, stdinText);
+        return await spawnStreamed(process.execPath, [abs], { cwd, env: { ELECTRON_RUN_AS_NODE: '1' } }, stdinText);
       case '.cpp':
       case '.cc':
       case '.c': {
@@ -258,11 +258,21 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: false,
+      additionalArguments: process.env.CODLEY_E2E ? ['--codley-e2e'] : []
     }
   });
   mainWindow.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
   mainWindow.on('closed', () => { mainWindow = null; });
+
+  if (process.env.CODLEY_E2E) {
+    ipcMain.once('e2e:done', (_e, { pass, log }) => {
+      console.log(log);
+      console.log(pass ? 'E2E PASS' : 'E2E FAIL');
+      setTimeout(() => app.exit(pass ? 0 : 1), 200);
+    });
+    setTimeout(() => { console.error('E2E TIMEOUT'); app.exit(1); }, 60000);
+  }
 
   if (process.env.CODLEY_SMOKE) {
     let booted = false;

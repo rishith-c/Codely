@@ -31,6 +31,8 @@ contextBridge.exposeInMainWorld('codley', {
   app: {
     info: () => ipcRenderer.invoke('app:info'),
     openWorkspace: () => ipcRenderer.invoke('shell:openWorkspace'),
-    smokeBooted: () => ipcRenderer.send('smoke:booted')
+    smokeBooted: () => ipcRenderer.send('smoke:booted'),
+    isE2E: process.argv.includes('--codley-e2e'),
+    e2eDone: (pass, log) => ipcRenderer.send('e2e:done', { pass, log })
   }
 });

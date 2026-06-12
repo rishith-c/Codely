@@ -5,8 +5,9 @@
   "description": "A beginner-first coding IDE that teaches you while you build.",
   "main": "main/main.js",
   "scripts": {
-    "start": "electron .",
-    "smoke": "CODLEY_SMOKE=1 electron ."
+    "start": "env -u ELECTRON_RUN_AS_NODE electron .",
+    "smoke": "env -u ELECTRON_RUN_AS_NODE CODLEY_SMOKE=1 electron .",
+    "e2e": "env -u ELECTRON_RUN_AS_NODE CODLEY_E2E=1 electron ."
   },
   "author": "rishith",
   "license": "MIT",
