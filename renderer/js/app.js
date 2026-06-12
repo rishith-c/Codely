@@ -26,7 +26,7 @@
       // drop the learner straight into lesson 1 of their chosen path
       const pack = C.LESSON_PACKS[C.state.profile.learnPath] || C.LESSON_PACKS.python;
       await C.startLesson(pack, 0);
-      C.coachSay(`Your first lesson is open, ${C.state.profile.name}! Read the left panel top to bottom, edit the code in the middle, then press the big **Run** button. When it works, hit **✓ Check my work**. I'm right here the whole time.`);
+      C.coachSay(`Your first lesson is open, ${C.state.profile.name}! Read the lesson on the left, write your code in the editor on the right, then press **Run**. When it works, hit **Check my work**. I'm right here the whole time.`);
     } else {
       C.bootCoach();
       C.switchView('learn');
@@ -86,6 +86,11 @@
       pass = ok('lesson packs loaded', Object.keys(C.LESSON_PACKS).length >= 3) && pass;
       const checkRegex = C.LESSON_PACKS.python.lessons.every((l) => !l.check.pattern || new RegExp(l.check.pattern));
       pass = ok('lesson check patterns compile', checkRegex) && pass;
+
+      // leave the app showing lesson 1 with the reader pane for the screenshot
+      C.state.profile = { name: 'Ada', learnPath: 'python', onboarded: true };
+      await C.startLesson(C.LESSON_PACKS.python, 0);
+      pass = ok('lesson reader pane opens', !document.getElementById('editor-host').classList.contains('no-reader')) && pass;
     } catch (err) {
       pass = false;
       logs.push('✗ exception: ' + String(err && err.message || err));

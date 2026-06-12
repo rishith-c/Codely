@@ -16,7 +16,7 @@
 
   const DEFAULT_PROGRESS = {
     xp: 0, runs: 0, errorsFixed: 0,
-    lessonsDone: {}, awards: {},
+    lessonsDone: {}, awards: {}, practiceDone: {},
     currentLesson: null
   };
 

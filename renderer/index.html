@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src 'self'; worker-src 'self' blob:" />
+        content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; worker-src 'self' blob:" />
   <title>Codley</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../node_modules/@vscode/codicons/dist/codicon.css" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="../node_modules/monaco-editor/min/vs/editor/editor.main.css" />
@@ -69,7 +72,8 @@
       <main class="center">
         <div class="tabs" id="tabs"></div>
         <div class="symbolbar" id="symbolbar"></div>
-        <div class="editor-host" id="editor-host">
+        <div class="editor-host no-reader" id="editor-host">
+          <div id="lesson-reader"></div>
           <div class="editor-empty" id="editor-empty">
             <div class="empty-mascot"><i class="codicon codicon-file-code"></i></div>
             <h2>Ready when you are</h2>
@@ -156,6 +160,7 @@
   <script src="../lessons/python.js"></script>
   <script src="../lessons/javascript.js"></script>
   <script src="../lessons/web.js"></script>
+  <script src="../lessons/practice.js"></script>
   <script src="js/templates.js"></script>
   <script src="js/state.js"></script>
   <script src="js/explorer.js"></script>

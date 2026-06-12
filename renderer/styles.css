@@ -4,30 +4,34 @@
  * system type, one calm blue accent, generous targets, minimal motion. */
 
 :root {
-  /* VS Code Dark Modern surfaces */
-  --bg-editor: #1f1f1f;
-  --bg-side: #181818;
-  --bg-hover: #2a2d2e;
-  --bg-active: #37373d;
-  --bg-input: #2a2a2a;
-  --border: #2b2b2b;
-  --border-strong: #3c3c3c;
+  /* StudyDSA near-black surfaces, VS Code chrome */
+  --bg-editor: #0a0a0c;
+  --bg-side: #030305;
+  --bg-hover: #1b1b1e;
+  --bg-active: #232326;
+  --bg-input: #171719;
+  --border: #232325;
+  --border-strong: #353537;
 
   /* text */
-  --text: #cccccc;
-  --text-bright: #e8e8e8;
+  --text: #d4d4d4;
+  --text-bright: #ffffff;
   --muted: #9d9d9d;
-  --faint: #6e6e6e;
+  --faint: #6a6a6e;
 
-  /* the one accent + status colors (VS Code palette) */
-  --accent: #0078d4;
-  --accent-hover: #026ec1;
-  --accent-soft: rgba(0, 120, 212, 0.16);
-  --green: #89d185;
-  --green-deep: #2ea043;
-  --error: #f14c4c;
-  --error-soft: rgba(241, 76, 76, 0.1);
-  --warn: #cca700;
+  /* StudyDSA accents: amber primary, green success, blue links */
+  --accent: #fbbf24;
+  --accent-ink: #1c1503;
+  --accent-hover: #f5b30a;
+  --accent-soft: rgba(251, 191, 36, 0.14);
+  --blue: #60a5fa;
+  --green: #4ade80;
+  --green-deep: #16a34a;
+  --error: #f87171;
+  --error-soft: rgba(248, 113, 113, 0.1);
+  --warn: #fbbf24;
+
+  --font-serif: "Instrument Serif", Georgia, serif;
 
   --radius: 6px;
   --radius-sm: 4px;
@@ -91,7 +95,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   background: var(--accent);
   display: inline-flex; align-items: center; justify-content: center;
 }
-.brand-mark .codicon { font-size: 11px; color: #fff; }
+.brand-mark .codicon { font-size: 11px; color: var(--accent-ink); }
 .brand-name { font-weight: 600; font-size: 13px; color: var(--text-bright); }
 .crumb { color: var(--faint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -122,7 +126,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .btn-primary {
   background: var(--accent);
   border-color: transparent;
-  color: #fff;
+  color: var(--accent-ink);
+  font-weight: 600;
 }
 .btn-primary:hover { background: var(--accent-hover); }
 
@@ -561,7 +566,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .lesson-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .btn-check {
   background: var(--accent);
-  color: #fff; border: none;
+  color: var(--accent-ink); border: none;
   font-weight: 600;
 }
 .btn-check:hover { background: var(--accent-hover); }
@@ -712,3 +717,153 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .modal input:focus { outline: none; border-color: var(--accent); }
 .modal .modal-row { display: flex; gap: 8px; justify-content: flex-end; }
+
+
+/* ============================================================
+   StudyDSA-style lesson reader (a pane beside the editor)
+   ============================================================ */
+.editor-host { display: flex; }
+#lesson-reader {
+  width: 46%; min-width: 380px; max-width: 640px;
+  overflow-y: auto;
+  background: var(--bg-side);
+  border-right: 1px solid var(--border);
+  padding: 34px 38px 80px;
+  position: relative;
+  z-index: 6;
+}
+#monaco-mount { position: relative; flex: 1; }
+.editor-host.no-reader #lesson-reader { display: none; }
+
+.reader-crumb { font-size: 12px; color: var(--faint); margin-bottom: 14px; }
+.reader-crumb a { color: var(--blue); cursor: pointer; }
+
+#lesson-reader h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 38px; line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--text-bright);
+  margin: 0 0 10px;
+}
+#lesson-reader .reader-sub {
+  font-size: 15.5px; color: var(--muted); line-height: 1.6;
+  margin: 0 0 26px;
+}
+#lesson-reader h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--text-bright);
+  margin: 34px 0 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+#lesson-reader .reader-body { font-size: 14.5px; line-height: 1.75; color: var(--text); }
+#lesson-reader .reader-body b { color: var(--text-bright); }
+#lesson-reader .reader-body code, #lesson-reader td code {
+  font-family: var(--font-code); font-size: 12.5px;
+  background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 5px; padding: 1.5px 6px;
+}
+
+/* code block with filename bar (studydsa style) */
+.code-card {
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 16px 0;
+  background: var(--bg-input);
+}
+.code-card .cc-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-code); font-size: 12px; color: var(--muted);
+}
+.code-card .cc-lang { font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
+.code-card pre {
+  margin: 0; padding: 14px 16px;
+  font-family: var(--font-code); font-size: 13px; line-height: 1.6;
+  overflow-x: auto; color: var(--text);
+  white-space: pre;
+}
+.code-card .cc-try {
+  display: block; width: 100%;
+  background: transparent; border: none; border-top: 1px solid var(--border);
+  color: var(--accent); font-size: 12.5px; font-weight: 600;
+  padding: 9px; text-align: center;
+}
+.code-card .cc-try:hover { background: var(--accent-soft); }
+
+/* operations table */
+.reader-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+.reader-table th {
+  text-align: left; font-weight: 600; color: var(--muted);
+  font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 8px 12px; border-bottom: 1px solid var(--border-strong);
+}
+.reader-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text); line-height: 1.5; }
+.reader-table td:first-child { color: var(--text-bright); font-weight: 600; }
+.reader-table .big-o { font-family: var(--font-code); color: var(--green); font-size: 12.5px; }
+
+/* task card */
+#lesson-reader .lesson-task {
+  background: var(--accent-soft);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 10px;
+  padding: 16px 18px; margin: 22px 0;
+  font-size: 14.5px; line-height: 1.7;
+}
+#lesson-reader .lesson-task .lt-tag { color: var(--accent); }
+#lesson-reader .lesson-actions { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg-side) 30%); padding: 18px 0 4px; }
+
+/* ---------- curriculum tree (Learn side panel) ---------- */
+.curr-group { margin-bottom: 4px; }
+.curr-head {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; text-align: left;
+  background: transparent; border: none;
+  padding: 8px 8px; border-radius: var(--radius-sm);
+  color: var(--text-bright); font-size: 13px; font-weight: 600;
+}
+.curr-head:hover { background: var(--bg-hover); }
+.curr-head .codicon { color: var(--accent); font-size: 15px; }
+.curr-head .curr-count { margin-left: auto; color: var(--faint); font-size: 11px; font-weight: 400; }
+.curr-items { margin: 2px 0 6px 12px; border-left: 1px solid var(--border); padding-left: 6px; }
+.curr-item {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; text-align: left;
+  background: transparent; border: none;
+  padding: 5.5px 8px; border-radius: var(--radius-sm);
+  color: var(--muted); font-size: 12.5px;
+}
+.curr-item:hover { background: var(--bg-hover); color: var(--text); }
+.curr-item.active { color: var(--accent); background: var(--accent-soft); }
+.curr-item.done { color: var(--text); }
+.curr-item.done::before { content: "✓"; color: var(--green); font-size: 11px; }
+.curr-item.locked { opacity: 0.4; }
+.curr-item .codicon { font-size: 13px; }
+
+/* ---------- practice problems table ---------- */
+.practice-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 14px; }
+.practice-table th {
+  text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--faint);
+  padding: 7px 10px; border-bottom: 1px solid var(--border-strong);
+}
+.practice-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+.practice-table .pt-title { color: var(--text-bright); font-weight: 600; cursor: pointer; }
+.practice-table .pt-title:hover { color: var(--accent); }
+.diff { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+.diff.easy { color: var(--green); background: rgba(74, 222, 128, 0.12); }
+.diff.medium { color: var(--accent); background: var(--accent-soft); }
+.diff.hard { color: var(--error); background: var(--error-soft); }
+.pt-check {
+  width: 17px; height: 17px; border-radius: 5px;
+  border: 1.5px solid var(--border-strong);
+  background: transparent; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: transparent; font-size: 11px;
+}
+.pt-check.on { background: var(--green-deep); border-color: var(--green-deep); color: #fff; }

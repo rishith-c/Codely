@@ -73,6 +73,9 @@
     C.grantAward('first-run');
     if (C.state.progress.runs >= 10) C.grantAward('ten-runs');
 
+    // the result carries the authoritative output; streamed events are display-only
+    if (typeof result.stdout === 'string') lastStdout = result.stdout;
+    if (typeof result.stderr === 'string') lastStderr = result.stderr;
     C.state.lastRun = { file, stdout: lastStdout, stderr: lastStderr, code: result.code, error: result.error };
 
     if (result.preview) {

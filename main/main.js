@@ -88,17 +88,18 @@ function spawnStreamed(cmd, args, opts, stdinText) {
       try { proc.kill('SIGKILL'); } catch { /* ignore */ }
     }, RUN_TIMEOUT_MS);
 
-    proc.stdout.on('data', (d) => sendRun('run:output', { stream: 'stdout', text: d.toString() }));
-    proc.stderr.on('data', (d) => sendRun('run:output', { stream: 'stderr', text: d.toString() }));
+    let outBuf = '', errBuf = '';
+    proc.stdout.on('data', (d) => { const t = d.toString(); outBuf += t; sendRun('run:output', { stream: 'stdout', text: t }); });
+    proc.stderr.on('data', (d) => { const t = d.toString(); errBuf += t; sendRun('run:output', { stream: 'stderr', text: t }); });
     proc.on('error', (err) => {
       clearTimeout(timer);
       runningProc = null;
-      resolve({ code: -1, error: err.message, durationMs: Date.now() - started, timedOut: false });
+      resolve({ code: -1, error: err.message, stdout: outBuf, stderr: errBuf, durationMs: Date.now() - started, timedOut: false });
     });
     proc.on('close', (code) => {
       clearTimeout(timer);
       runningProc = null;
-      resolve({ code, durationMs: Date.now() - started, timedOut: killedByTimeout });
+      resolve({ code, stdout: outBuf, stderr: errBuf, durationMs: Date.now() - started, timedOut: killedByTimeout });
     });
 
     if (proc.stdin) {

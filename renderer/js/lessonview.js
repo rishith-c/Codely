@@ -1,12 +1,20 @@
 'use strict';
 
-// The Learn tab: learning paths, lesson list, the lesson document with
-// concept → example → task → auto-check, and "Check my work".
+// Learning UI, studydsa-style inside the VS Code chrome:
+//  - Learn side panel = curriculum tree (courses → lessons → practice)
+//  - Lessons open as a rich READER PANE beside the editor (serif headings,
+//    prose, code cards with filename bars, task card, auto-check)
+//  - Each course ends with a practice-problems table (difficulty-coded).
 
 (function (C) {
 
   let activePack = null;
   let activeIndex = -1;
+  let activeLessonFile = null;
+  let practicePack = null;
+
+  const reader = () => document.getElementById('lesson-reader');
+  const host = () => document.getElementById('editor-host');
 
   C.currentLesson = function () {
     if (!activePack || activeIndex < 0) return null;
@@ -25,62 +33,91 @@
     return null;
   };
 
-  // ---------- Learn tab root ----------
+  // editor.js calls this on every file open: hide the reader when the user
+  // opens a file that isn't the active lesson/practice file.
+  C.readerSync = function (path) {
+    if (path !== activeLessonFile) hideReader();
+  };
 
+  function showReader() { host().classList.remove('no-reader'); }
+  function hideReader() {
+    host().classList.add('no-reader');
+    activeLessonFile = null;
+    activePack = null; activeIndex = -1; practicePack = null;
+    C.renderLearn();
+  }
+
+  // ============================================================
+  // Learn side panel — curriculum tree
+  // ============================================================
   C.renderLearn = function () {
-    const host = document.getElementById('view-learn');
-    host.innerHTML = '';
-    if (activePack) { renderLessonDoc(host); return; }
-
-    host.append(
-      C.el('h3', {}, 'Learning paths'),
-      C.el('p', { class: 'side-sub' }, 'Short lessons, real code. Each one: a tiny idea, a tiny example, then you build it yourself.'));
+    const hostEl = document.getElementById('view-learn');
+    if (!hostEl) return;
+    hostEl.innerHTML = '';
+    hostEl.append(
+      C.el('h3', {}, 'Curriculum'),
+      C.el('p', { class: 'side-sub' }, 'Lessons open beside your code. Finish one to unlock the next; each course ends with practice problems.'));
 
     for (const pack of Object.values(C.LESSON_PACKS)) {
-      const doneCount = pack.lessons.filter((l) => C.state.progress.lessonsDone[l.id]).length;
-      const pct = Math.round((doneCount / pack.lessons.length) * 100);
-      const card = C.el('div', { class: 'path-card' },
-        C.el('div', { class: 'path-title' },
-          C.el('i', { class: `codicon codicon-${pack.icon}` }), pack.name,
-          C.el('span', { style: 'margin-left:auto;color:var(--faint);font-size:12px' }, `${doneCount}/${pack.lessons.length}`)),
-        C.el('div', { class: 'path-progressbar' }, C.el('div', { style: `width:${pct}%` })),
-        C.el('div', { class: 'path-meta' }, pack.tagline));
-      const list = C.el('div', { style: 'margin-top:8px' });
+      const done = C.state.progress.lessonsDone;
+      const doneCount = pack.lessons.filter((l) => done[l.id]).length;
+      const items = C.el('div', { class: 'curr-items' });
+      const group = C.el('div', { class: 'curr-group' });
+
+      const head = C.el('button', { class: 'curr-head' },
+        C.el('i', { class: `codicon codicon-${pack.icon}` }),
+        pack.name,
+        C.el('span', { class: 'curr-count' }, `${doneCount}/${pack.lessons.length}`));
+      head.addEventListener('click', () => items.classList.toggle('hidden'));
+
       pack.lessons.forEach((lesson, i) => {
-        const done = !!C.state.progress.lessonsDone[lesson.id];
-        const prevDone = i === 0 || !!C.state.progress.lessonsDone[pack.lessons[i - 1].id];
-        const locked = !done && !prevDone;
+        const isDone = !!done[lesson.id];
+        const locked = !isDone && i > 0 && !done[pack.lessons[i - 1].id];
+        const isActive = activePack === pack && activeIndex === i;
         const item = C.el('button', {
-          class: 'lesson-item' + (done ? ' done' : '') + (locked ? ' locked' : ''),
+          class: 'curr-item' + (isDone ? ' done' : '') + (locked ? ' locked' : '') + (isActive ? ' active' : ''),
           title: locked ? 'Finish the lesson above to unlock this one' : lesson.title
-        },
-          C.el('span', { class: 'li-check' }, done ? C.el('i', { class: 'codicon codicon-check' }) : String(i + 1)),
-          C.el('span', {}, lesson.title),
-          C.el('span', { style: 'margin-left:auto;color:var(--faint);font-size:11px' }, `+${lesson.xp} XP`));
-        item.addEventListener('click', () => { if (!locked) C.startLesson(pack, i); });
-        list.append(item);
+        }, lesson.title);
+        if (!locked) item.addEventListener('click', () => C.startLesson(pack, i));
+        items.append(item);
       });
-      card.append(list);
-      host.append(card);
+
+      if ((C.PRACTICE[pack.id] || []).length) {
+        const pDone = C.PRACTICE[pack.id].filter((p) => C.state.progress.practiceDone?.[p.id]).length;
+        const pItem = C.el('button', { class: 'curr-item' + (practicePack === pack ? ' active' : '') },
+          C.el('i', { class: 'codicon codicon-beaker' }),
+          ` Practice problems (${pDone}/${C.PRACTICE[pack.id].length})`);
+        pItem.addEventListener('click', () => C.openPractice(pack));
+        items.append(pItem);
+      }
+
+      const startOpen = pack.id === (C.state.profile?.learnPath || 'python') || (activePack === pack);
+      if (!startOpen) items.classList.add('hidden');
+      group.append(head, items);
+      hostEl.append(group);
     }
   };
 
-  // ---------- starting + rendering a lesson ----------
-
+  // ============================================================
+  // Lesson reader
+  // ============================================================
   C.startLesson = async function (pack, index) {
     activePack = pack;
     activeIndex = index;
+    practicePack = null;
     const lesson = pack.lessons[index];
     C.state.progress.currentLesson = { pack: pack.id, index };
     C.saveProgress();
 
-    // each lesson gets its own real file in the workspace
     const file = `${pack.folder}/${String(index + 1).padStart(2, '0')}-${lesson.id}${pack.fileExt}`;
     if (!(await window.codley.fs.exists(file))) {
       await window.codley.fs.write(file, lesson.starter || '');
     }
+    activeLessonFile = file;
     await C.refreshExplorer();
     await C.openFile(file);
+    renderLessonDoc(pack, index);
+    showReader();
     C.renderLearn();
     C.switchView('learn');
   };
@@ -94,53 +131,128 @@
     return true;
   };
 
-  function renderLessonDoc(host) {
-    const lesson = activePack.lessons[activeIndex];
-    const done = !!C.state.progress.lessonsDone[lesson.id];
-    const concept = C.CONCEPTS[lesson.concept];
-
-    const doc = C.el('div', { class: 'lesson-doc' });
-    doc.append(
-      C.el('button', { class: 'mini-btn', onclick: () => { activePack = null; activeIndex = -1; C.renderLearn(); } },
-        C.el('i', { class: 'codicon codicon-arrow-left' }), 'All lessons'),
-      C.el('h3', { style: 'margin-top:10px' }, lesson.title, done ? ' ✓' : ''),
-      C.el('div', { class: 'concept', html: C.mdLite(lesson.explain) }));
-
-    if (concept) {
-      doc.append(C.el('button', {
-        class: 'side-btn', style: 'margin-bottom:12px',
-        onclick: () => C.coachSay(`**${concept.name}**\n\n${concept.text}`, 'concept')
-      }, C.el('i', { class: 'codicon codicon-book' }), `Teach me more about ${concept.name.toLowerCase()}`));
+  function codeCard(filename, lang, code, withTry) {
+    const card = C.el('div', { class: 'code-card' },
+      C.el('div', { class: 'cc-head' },
+        C.el('span', {}, filename),
+        C.el('span', { class: 'cc-lang' }, lang)),
+      C.el('pre', {}, code));
+    if (withTry) {
+      card.append(C.el('button', {
+        class: 'cc-try',
+        onclick: () => { C.setCurrentCode(code); C.toast('Example loaded', 'It replaced your code — press Run to see it work.'); }
+      }, 'Load into editor →'));
     }
-
-    doc.append(
-      C.el('div', {}, C.el('b', {}, 'Tiny example')),
-      C.el('pre', {}, lesson.example),
-      C.el('div', { class: 'lesson-task' },
-        C.el('div', { class: 'lt-tag' }, 'Your turn'),
-        C.el('div', { html: C.mdLite(lesson.task) })),
-      C.el('div', { class: 'lesson-actions' },
-        C.el('button', { class: 'btn btn-check', onclick: () => C.checkLesson() }, C.el('i', { class: 'codicon codicon-check' }), 'Check my work'),
-        C.el('button', { class: 'btn btn-ghost btn-small', onclick: () => C.coachWhatNext() }, 'I\'m lost')));
-
-    const nav = C.el('div', { class: 'lesson-nav' });
-    if (activeIndex > 0) nav.append(C.el('button', { class: 'mini-btn', onclick: () => C.startLesson(activePack, activeIndex - 1) }, 'Previous'));
-    if (done && activeIndex < activePack.lessons.length - 1) {
-      nav.append(C.el('button', { class: 'mini-btn', style: 'margin-left:auto', onclick: () => C.startLesson(activePack, activeIndex + 1) }, 'Next lesson'));
-    }
-    doc.append(nav);
-    host.append(doc);
+    return card;
   }
 
-  // ---------- auto-check ----------
+  function renderLessonDoc(pack, index) {
+    const lesson = pack.lessons[index];
+    const done = !!C.state.progress.lessonsDone[lesson.id];
+    const concept = C.CONCEPTS[lesson.concept];
+    const r = reader();
+    r.innerHTML = '';
+    r.scrollTop = 0;
 
+    const crumbPack = C.el('a', { onclick: () => C.openPractice(pack) }, pack.name);
+    r.append(
+      C.el('div', { class: 'reader-crumb' }, crumbPack, `  ›  Lesson ${index + 1} of ${pack.lessons.length}`),
+      C.el('h1', {}, lesson.title + (done ? ' ✓' : '')),
+      C.el('p', { class: 'reader-sub' }, pack.tagline + ` · +${lesson.xp} XP`),
+      C.el('div', { class: 'reader-body', html: C.mdLite(lesson.explain) }));
+
+    if (concept) {
+      r.append(C.el('h2', {}, 'The concept'),
+        C.el('div', { class: 'reader-body', html: C.mdLite(concept.text) }));
+    }
+
+    r.append(C.el('h2', {}, 'Tiny example'),
+      codeCard(`example${pack.fileExt}`, pack.name, lesson.example, pack.language !== 'web'));
+
+    r.append(C.el('h2', {}, 'Your turn'),
+      C.el('div', { class: 'lesson-task' },
+        C.el('div', { class: 'lt-tag' }, 'Task'),
+        C.el('div', { html: C.mdLite(lesson.task) })),
+      C.el('div', { class: 'reader-body' }, 'Write it in the editor on the right, press Run, then check your work.'));
+
+    const nav = C.el('div', { class: 'lesson-nav' });
+    if (index > 0) nav.append(C.el('button', { class: 'mini-btn', onclick: () => C.startLesson(pack, index - 1) }, 'Previous'));
+    if (done && index < pack.lessons.length - 1) {
+      nav.append(C.el('button', { class: 'mini-btn', style: 'margin-left:auto', onclick: () => C.startLesson(pack, index + 1) }, 'Next lesson'));
+    }
+
+    r.append(
+      C.el('div', { class: 'lesson-actions' },
+        C.el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
+          C.el('button', { class: 'btn btn-check', onclick: () => C.checkLesson() }, C.el('i', { class: 'codicon codicon-check' }), 'Check my work'),
+          C.el('button', { class: 'btn btn-ghost btn-small', onclick: () => C.coachWhatNext() }, 'I\'m lost')),
+        nav));
+  }
+
+  // ============================================================
+  // Practice problems (studydsa-style table)
+  // ============================================================
+  C.openPractice = function (pack) {
+    activePack = null; activeIndex = -1;
+    practicePack = pack;
+    activeLessonFile = '~practice~';   // keep reader visible while problems open files
+    const problems = C.PRACTICE[pack.id] || [];
+    const r = reader();
+    r.innerHTML = '';
+    r.scrollTop = 0;
+
+    const pDone = C.state.progress.practiceDone || (C.state.progress.practiceDone = {});
+
+    const rows = problems.map((p) => {
+      const check = C.el('button', {
+        class: 'pt-check' + (pDone[p.id] ? ' on' : ''), title: 'Mark as completed',
+        onclick: (e) => {
+          if (pDone[p.id]) delete pDone[p.id];
+          else { pDone[p.id] = Date.now(); C.confetti(); }
+          C.saveProgress();
+          e.target.closest('.pt-check').classList.toggle('on', !!pDone[p.id]);
+          C.renderLearn();
+        }
+      }, '✓');
+      const title = C.el('span', {
+        class: 'pt-title',
+        title: p.desc,
+        onclick: async () => {
+          if (!(await window.codley.fs.exists(p.file))) await window.codley.fs.write(p.file, p.starter);
+          await C.refreshExplorer();
+          await C.openFile(p.file);
+          C.toast('Problem opened', 'Read the hints in the file, write your solution, press Run.');
+        }
+      }, p.title);
+      return C.el('tr', {},
+        C.el('td', {}, check),
+        C.el('td', {}, title),
+        C.el('td', {}, C.el('span', { class: 'diff ' + p.difficulty }, p.difficulty[0].toUpperCase() + p.difficulty.slice(1))),
+        C.el('td', { style: 'color:var(--muted);font-size:12px' }, p.desc));
+    });
+
+    r.append(
+      C.el('div', { class: 'reader-crumb' }, `${pack.name}  ›  Practice`),
+      C.el('h1', {}, 'Practice problems'),
+      C.el('p', { class: 'reader-sub' }, `Apply what you learned in ${pack.name}. Click a problem to open its starter file — hints are inside. Mark it done when your solution runs.`),
+      C.el('table', { class: 'practice-table' },
+        C.el('thead', {}, C.el('tr', {},
+          C.el('th', {}, 'Done'), C.el('th', {}, 'Problem'), C.el('th', {}, 'Difficulty'), C.el('th', {}, 'What you\'ll build'))),
+        C.el('tbody', {}, ...rows)));
+
+    showReader();
+    C.renderLearn();
+  };
+
+  // ============================================================
+  // Auto-check (unchanged logic, reader-aware feedback)
+  // ============================================================
   C.checkLesson = async function () {
     const lesson = C.currentLesson();
     if (!lesson) return;
     const code = C.currentCode();
     const check = lesson.check || {};
 
-    // 1) code requirements (cheap, no run needed)
     const codeMust = check.codeMust || (check.type === 'code_contains' ? check.values : null);
     if (codeMust) {
       for (const frag of codeMust) {
@@ -150,10 +262,9 @@
       }
     }
     if (check.type === 'code_regex' && !new RegExp(check.pattern, 'm').test(code)) {
-      return checkFailed('Your code is close, but it doesn\'t quite match the task yet. Re-read the **Your turn** box — every part of it matters. Ask me for a **Hint** if you want!');
+      return checkFailed('Your code is close, but it doesn\'t quite match the task yet. Re-read the **Task** card — every part of it matters. Ask me for a **Hint** if you want!');
     }
 
-    // 2) run-based checks
     const needsRun = ['output_contains', 'output_regex'].includes(check.type) || check.alsoRun || check.runMust;
     if (needsRun) {
       const run = await C.runCurrent({ silent: true });
@@ -173,26 +284,23 @@
       }
     }
 
-    // success!
     const first = C.markLessonDone(lesson.id);
     if (first) C.addXP(lesson.xp);
-    C.setMascot('coach-mascot', 'celebrate', 44);
-    setTimeout(() => C.setMascot('coach-mascot', 'happy', 44), 4500);
     C.confetti();
     C.toast(`Lesson complete: ${lesson.title}`, first ? `+${lesson.xp} XP` : 'Already mastered — nice review!', 'green');
 
-    const next = activeIndex < activePack.lessons.length - 1 ? activePack.lessons[activeIndex + 1] : null;
+    const pack = activePack, index = activeIndex;
+    const next = index < pack.lessons.length - 1 ? pack.lessons[index + 1] : null;
     C.coachSay(next
-      ? `${C.cheer()} **${lesson.title}** is done. Next up: **${next.title}** — it builds right on this. Ready when you are!`
-      : `${C.cheer()} That was the last lesson in the ${activePack.name} path. Head to the **Build** tab and make something of your own — you're ready.`);
+      ? `${C.cheer()} **${lesson.title}** is done. Next up: **${next.title}** — it builds right on this.`
+      : `${C.cheer()} That was the last lesson in ${pack.name}. The **practice problems** are waiting — that's where it sticks.`);
+    renderLessonDoc(pack, index);
     C.renderLearn();
   };
 
   function checkFailed(message) {
-    C.setMascot('coach-mascot', 'oops', 44);
-    setTimeout(() => C.setMascot('coach-mascot', 'happy', 44), 3000);
     C.coachSay(message, 'check result');
-    C.toast('Not quite yet — keep going!', 'Pip left you a note in the coach panel. →');
+    C.toast('Not quite yet — keep going!', 'Pip left you a note in the coach panel.');
   }
 
 })(window.Codley);

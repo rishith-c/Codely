@@ -30,9 +30,9 @@
           inherit: true,
           rules: [],
           colors: {
-            'editor.background': '#1f1f1f',
-            'editor.lineHighlightBackground': '#242424',
-            'editorLineNumber.activeForeground': '#cccccc'
+            'editor.background': '#0a0a0c',
+            'editor.lineHighlightBackground': '#131316',
+            'editorLineNumber.activeForeground': '#fbbf24'
           }
         });
 
@@ -86,6 +86,7 @@
       tabOrder.push(relPath);
     }
     C.state.openFile = relPath;
+    if (C.readerSync) C.readerSync(relPath);
     editor.setModel(entry.model);
     document.getElementById('editor-empty').classList.add('hidden');
     renderTabs();
