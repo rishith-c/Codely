@@ -1,0 +1,19 @@
+{
+  "name": "codley",
+  "productName": "Codley",
+  "version": "0.1.0",
+  "description": "A beginner-first coding IDE that teaches you while you build.",
+  "main": "main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "CODLEY_SMOKE=1 electron ."
+  },
+  "author": "rishith",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0"
+  },
+  "dependencies": {
+    "monaco-editor": "^0.52.0"
+  }
+}
