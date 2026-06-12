@@ -166,6 +166,169 @@ function openPreview(absHtmlFile) {
   previewWindow.on('closed', () => { previewWindow = null; });
 }
 
+// ---------- NVIDIA (build.nvidia.com): daily lessons + TTS ----------
+
+const DEFAULT_NVIDIA_KEY = 'REDACTED-SET-NVIDIA_API_KEY';
+const nvidiaKey = () => readStore('settings').nvidiaKey || DEFAULT_NVIDIA_KEY;
+
+async function nvidiaChat({ system, messages, maxTokens }) {
+  try {
+    const res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${nvidiaKey()}` },
+      body: JSON.stringify({
+        model: 'meta/llama-3.3-70b-instruct',
+        temperature: 0.7,
+        max_tokens: maxTokens || 2200,
+        messages: [...(system ? [{ role: 'system', content: system }] : []), ...messages]
+      })
+    });
+    if (!res.ok) return { ok: false, reason: 'api', detail: `${res.status}: ${(await res.text()).slice(0, 200)}` };
+    const data = await res.json();
+    return { ok: true, text: data.choices?.[0]?.message?.content || '' };
+  } catch (err) {
+    return { ok: false, reason: 'network', detail: err.message };
+  }
+}
+
+// Magpie TTS rides NVCF's gRPC endpoint. A unary gRPC call is just an
+// HTTP/2 POST whose body is [flag 0 | u32-BE length | protobuf] frames —
+// no grpc libs needed. (Same approach as Riva's official clients.)
+const http2 = require('http2');
+const TTS_FUNCTION_ID = '877104f7-e885-42b9-8de8-f6e4c6303969'; // magpie-tts-multilingual
+const TTS_SAMPLE_RATE = 22050;
+
+const pb = {
+  varint(v, out) { while (v > 0x7F) { out.push((v & 0x7F) | 0x80); v >>>= 7; } out.push(v & 0x7F); },
+  tag(field, wire, out) { pb.varint((field << 3) | wire, out); },
+  str(field, sVal, out) {
+    const bytes = Buffer.from(sVal, 'utf8');
+    pb.tag(field, 2, out); pb.varint(bytes.length, out);
+    for (const x of bytes) out.push(x);
+  },
+  num(field, v, out) { pb.tag(field, 0, out); pb.varint(v, out); }
+};
+
+function grpcFrame(msgBytes) {
+  const head = Buffer.alloc(5);
+  head[0] = 0;
+  head.writeUInt32BE(msgBytes.length, 1);
+  return Buffer.concat([head, msgBytes]);
+}
+
+function grpcDecodeFrames(body) {
+  const out = [];
+  let i = 0;
+  while (i + 5 <= body.length) {
+    const len = body.readUInt32BE(i + 1);
+    if (i + 5 + len > body.length) break;
+    out.push(body.subarray(i + 5, i + 5 + len));
+    i += 5 + len;
+  }
+  return out;
+}
+
+// pull every `field 1, wire 2` bytes chunk out of a message (the audio)
+function extractAudioChunks(msg) {
+  const chunks = [];
+  let i = 0;
+  const readVarint = () => {
+    let n = 0n, shift = 0n;
+    while (i < msg.length) {
+      const byte = msg[i++];
+      n |= BigInt(byte & 0x7F) << shift;
+      if ((byte & 0x80) === 0) return n;
+      shift += 7n;
+      if (shift >= 64n) return null;
+    }
+    return null;
+  };
+  while (i < msg.length) {
+    const key = readVarint();
+    if (key === null) break;
+    const field = Number(key >> 3n), wire = Number(key & 0x7n);
+    if (wire === 2) {
+      const len = readVarint();
+      if (len === null) break;
+      const n = Number(len);
+      if (i + n > msg.length) break;
+      if (field === 1) chunks.push(msg.subarray(i, i + n));
+      i += n;
+    } else if (wire === 0) { if (readVarint() === null) break; }
+    else if (wire === 1) i += 8;
+    else if (wire === 5) i += 4;
+    else break;
+  }
+  return chunks;
+}
+
+function wavWrap(pcm16, sampleRate) {
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + pcm16.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);            // PCM
+  header.writeUInt16LE(1, 22);            // mono
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(sampleRate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(pcm16.length, 40);
+  return Buffer.concat([header, pcm16]);
+}
+
+function nvidiaTTS(text, voice = 'Magpie-Multilingual.EN-US.Ray') {
+  return new Promise((resolve) => {
+    try {
+      // SynthesizeSpeechRequest: 1=text 2=language 3=encoding(PCM=1) 4=rate 5=voice
+      const out = [];
+      pb.str(1, String(text).slice(0, 2800), out);
+      pb.str(2, 'en-US', out);
+      pb.num(3, 1, out);
+      pb.num(4, TTS_SAMPLE_RATE, out);
+      pb.str(5, voice, out);
+      const body = grpcFrame(Buffer.from(out));
+
+      const session = http2.connect('https://grpc.nvcf.nvidia.com');
+      const finish = (result) => { try { session.close(); } catch { /* closed */ } resolve(result); };
+      session.on('error', (err) => finish({ ok: false, detail: err.message }));
+
+      const req = session.request({
+        ':method': 'POST',
+        ':path': '/nvidia.riva.tts.RivaSpeechSynthesis/Synthesize',
+        'content-type': 'application/grpc+proto',
+        te: 'trailers',
+        'grpc-encoding': 'identity',
+        authorization: `Bearer ${nvidiaKey()}`,
+        'function-id': TTS_FUNCTION_ID
+      });
+      const timer = setTimeout(() => { try { req.close(); } catch { /* ok */ } finish({ ok: false, detail: 'timeout' }); }, 20000);
+
+      let grpcStatus = 0, grpcMessage = '';
+      req.on('trailers', (trailers) => {
+        grpcStatus = parseInt(trailers['grpc-status'] || '0', 10);
+        grpcMessage = trailers['grpc-message'] || '';
+      });
+      const parts = [];
+      req.on('data', (d) => parts.push(d));
+      req.on('error', (err) => { clearTimeout(timer); finish({ ok: false, detail: err.message }); });
+      req.on('end', () => {
+        clearTimeout(timer);
+        if (grpcStatus !== 0) return finish({ ok: false, detail: `grpc ${grpcStatus}: ${grpcMessage}` });
+        const pcm = Buffer.concat(grpcDecodeFrames(Buffer.concat(parts)).flatMap(extractAudioChunks));
+        if (!pcm.length) return finish({ ok: false, detail: 'no audio' });
+        finish({ ok: true, audio: wavWrap(pcm, TTS_SAMPLE_RATE).toString('base64'), mime: 'audio/wav' });
+      });
+      req.end(body);
+    } catch (err) {
+      resolve({ ok: false, detail: err.message });
+    }
+  });
+}
+
 // ---------- AI proxy (Anthropic API, key from settings) ----------
 
 async function askAI({ system, messages, maxTokens }) {
@@ -234,6 +397,8 @@ function registerIpc() {
   ipcMain.handle('store:set', (_e, name, data) => writeStore(name, data));
 
   ipcMain.handle('ai:ask', (_e, payload) => askAI(payload));
+  ipcMain.handle('ai:nvidia', (_e, payload) => nvidiaChat(payload));
+  ipcMain.handle('ai:tts', (_e, text) => nvidiaTTS(text));
 
   ipcMain.handle('app:info', () => ({
     workspace: WORKSPACE_DIR,
@@ -311,6 +476,13 @@ function createWindow() {
         await shot('2-lesson');
         await js(`document.querySelector('.coach-card')?.scrollIntoView({ block: 'end' });`);
         await shot('3-lesson-coach');
+        await js(`Codley.openDailyLesson();`);
+        for (let i = 0; i < 40; i++) {
+          await settle(1000);
+          const ready = await js(`return !/Writing|scrambled|Couldn/.test(document.querySelector('#lesson-reader h1')?.textContent || 'Writing');`);
+          if (ready) break;
+        }
+        await shot('3b-daily-lesson');
         await js(`Codley.openPractice(Codley.LESSON_PACKS.python);`);
         await shot('4-practice');
         await js(`if (Codley.newFilePicker) Codley.newFilePicker();`);

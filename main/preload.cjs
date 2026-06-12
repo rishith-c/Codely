@@ -26,7 +26,9 @@ contextBridge.exposeInMainWorld('codley', {
     set: (name, data) => ipcRenderer.invoke('store:set', name, data)
   },
   ai: {
-    ask: (payload) => ipcRenderer.invoke('ai:ask', payload)
+    ask: (payload) => ipcRenderer.invoke('ai:ask', payload),
+    nvidia: (payload) => ipcRenderer.invoke('ai:nvidia', payload),
+    tts: (text) => ipcRenderer.invoke('ai:tts', text)
   },
   app: {
     info: () => ipcRenderer.invoke('app:info'),

@@ -106,6 +106,7 @@
     const s = C.state.settings;
 
     const keyInput = C.el('input', { type: 'password', placeholder: 'sk-ant-…', value: s.anthropicKey || '' });
+    const nvInput = C.el('input', { type: 'password', placeholder: 'nvapi-… (built-in key used if empty)', value: s.nvidiaKey || '' });
     const nameInput = C.el('input', { type: 'text', placeholder: 'Your name', value: C.state.profile?.name || '' });
 
     host.append(
@@ -118,9 +119,14 @@
         C.el('label', {}, 'AI key (optional)'),
         keyInput,
         C.el('div', { class: 'set-note' }, 'Paste an Anthropic API key to give Pip a much bigger brain: full explanations of any code, real fixes for your projects, and complete solutions when you ask. Without a key, Pip still helps with built-in hints, concepts and error translations. The key is stored only on this computer.')),
+      C.el('div', { class: 'set-group' },
+        C.el('label', {}, 'NVIDIA key (voice + daily lessons)'),
+        nvInput,
+        C.el('div', { class: 'set-note' }, 'Powers the Listen button and the Lesson of the day. A built-in key is included; paste your own from build.nvidia.com to use it instead.')),
       C.el('button', {
         class: 'side-btn', onclick: async () => {
           s.anthropicKey = keyInput.value.trim();
+          s.nvidiaKey = nvInput.value.trim();
           if (!C.state.profile) C.state.profile = {};
           C.state.profile.name = nameInput.value.trim();
           await C.saveSettings();

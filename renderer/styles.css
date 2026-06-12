@@ -946,3 +946,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .brand-mark { font-size: 13px; line-height: 1; }
 .ob-mascot { font-size: 34px; border-radius: 16px; }
+
+
+/* lesson of the day */
+.daily-card {
+  display: flex; align-items: center; gap: 11px;
+  width: 100%; text-align: left;
+  background: var(--accent-soft);
+  border: 1px solid #ecd9b8;
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.daily-card:hover { border-color: var(--accent); }
+.daily-card > .codicon { color: var(--accent); font-size: 17px; }
+.daily-card .dc-title { font-weight: 600; font-size: 13px; color: var(--text-bright); }
+.daily-card .dc-sub { font-size: 11.5px; color: var(--muted); }
+.daily-spinner { text-align: center; padding: 40px 0; color: var(--accent); }
+.daily-spinner .codicon { font-size: 30px; }
