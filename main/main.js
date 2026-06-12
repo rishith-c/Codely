@@ -168,8 +168,8 @@ function openPreview(absHtmlFile) {
 
 // ---------- NVIDIA (build.nvidia.com): daily lessons + TTS ----------
 
-const DEFAULT_NVIDIA_KEY = 'REDACTED-SET-NVIDIA_API_KEY';
-const nvidiaKey = () => readStore('settings').nvidiaKey || DEFAULT_NVIDIA_KEY;
+// Set NVIDIA_API_KEY in your shell, or paste a key in Settings — never commit one.
+const nvidiaKey = () => readStore('settings').nvidiaKey || process.env.NVIDIA_API_KEY || '';
 
 async function nvidiaChat({ system, messages, maxTokens }) {
   try {
