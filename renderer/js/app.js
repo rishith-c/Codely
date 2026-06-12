@@ -79,10 +79,6 @@
 
       pass = ok('monaco editor is live', !!C.currentCode().includes('mystery_name')) && pass;
 
-      for (const sel of ['.side', '.coach', '.tabs', '.rail', '.topbar', 'body']) {
-        const el = document.querySelector(sel);
-        logs.push(`  style ${sel}: bg=${getComputedStyle(el).backgroundColor} color=${getComputedStyle(el).color}`);
-      }
       pass = ok('lesson packs loaded', Object.keys(C.LESSON_PACKS).length >= 3) && pass;
       const checkRegex = C.LESSON_PACKS.python.lessons.every((l) => !l.check.pattern || new RegExp(l.check.pattern));
       pass = ok('lesson check patterns compile', checkRegex) && pass;

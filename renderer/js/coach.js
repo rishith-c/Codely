@@ -8,17 +8,36 @@
 (function (C) {
 
   let feed;
+  let open = false;
 
   C.bootCoach = function () {
+    const fab = C.el('button', { class: 'coach-fab', id: 'coach-fab', title: 'Pip — your coding coach' },
+      C.el('i', { class: 'codicon codicon-sparkle' }));
+    fab.addEventListener('click', toggleCoach);
+
+    const win = C.el('div', { class: 'coach-window hidden', id: 'coach-window' },
+      C.el('div', { class: 'coach-head' },
+        C.el('span', { class: 'coach-mascot', id: 'coach-mascot' }, C.el('i', { class: 'codicon codicon-sparkle' })),
+        C.el('div', {},
+          C.el('div', { class: 'coach-name' }, 'Pip'),
+          C.el('div', { class: 'coach-sub', id: 'coach-mood-text' }, 'your coding coach')),
+        C.el('button', { class: 'ch-close', title: 'Close', onclick: toggleCoach }, C.el('i', { class: 'codicon codicon-close' }))),
+      C.el('div', { class: 'coach-feed', id: 'coach-feed' }),
+      C.el('div', { class: 'coach-help-levels' },
+        C.el('div', { class: 'hl-label' }, 'How much help do you want?'),
+        C.el('div', { class: 'hl-row' },
+          ...[['hint', 'Hint'], ['concept', 'Teach me'], ['example', 'Example'], ['fix', 'Suggest fix'], ['solve', 'Solve it']]
+            .map(([lvl, label]) => C.el('button', { class: 'hl-btn', onclick: () => helpAtLevel(lvl) }, label))),
+        C.el('div', { class: 'hl-row' },
+          C.el('button', { class: 'hl-btn', onclick: () => C.coachExplainCode() }, 'Explain my code'),
+          C.el('button', { class: 'hl-btn', onclick: () => C.coachExplainError() }, 'Explain the error'),
+          C.el('button', { class: 'hl-btn', onclick: () => C.coachWhatNext() }, 'What\'s next?'))),
+      C.el('form', { class: 'coach-ask', id: 'coach-form' },
+        C.el('input', { id: 'coach-input', type: 'text', placeholder: 'Ask Pip anything…', autocomplete: 'off' }),
+        C.el('button', { type: 'submit', class: 'btn btn-check btn-small' }, 'Ask')));
+
+    document.body.append(fab, win);
     feed = document.getElementById('coach-feed');
-    C.setMascot('coach-mascot', 'happy', 44);
-
-    document.querySelectorAll('.hl-btn').forEach((b) =>
-      b.addEventListener('click', () => helpAtLevel(b.dataset.level)));
-
-    document.getElementById('qa-explain-code').addEventListener('click', () => C.coachExplainCode());
-    document.getElementById('qa-explain-error').addEventListener('click', () => C.coachExplainError());
-    document.getElementById('qa-next').addEventListener('click', () => C.coachWhatNext());
 
     document.getElementById('coach-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -31,22 +50,36 @@
       answer(q);
     });
 
-    document.getElementById('btn-coach-toggle').addEventListener('click', () => {
-      document.getElementById('coach-panel').classList.toggle('hidden-panel');
-    });
-
     const name = C.state.profile?.name;
-    C.coachSay(`Hi${name ? ' ' + name : ''}, I'm **Pip** — your coach. I'm here whenever you're confused, stuck, or just curious.\n\nTry the buttons below, or type any question. There are no silly questions here.`);
+    C.coachSay(`Hi${name ? ' ' + name : ''}, I'm **Pip** — your coach. I can explain any code or error, nudge you when you're stuck, and teach concepts as you meet them.\n\nThere are no silly questions here.`);
   };
+
+  function toggleCoach() {
+    open = !open;
+    document.getElementById('coach-window').classList.toggle('hidden', !open);
+    const fab = document.getElementById('coach-fab');
+    if (open) {
+      fab.querySelector('.fab-badge')?.remove();
+      document.getElementById('coach-input').focus();
+      feed.scrollTop = feed.scrollHeight;
+    }
+  }
+
+  C.coachOpen = function () { if (!open) toggleCoach(); };
 
   // ---------- feed ----------
 
   C.coachSay = function (text, tag) {
+    if (!feed) return null;
     const m = C.el('div', { class: 'msg pip' });
     if (tag) m.append(C.el('span', { class: 'msg-tag' }, tag));
     m.insertAdjacentHTML('beforeend', C.mdLite(text));
     feed.append(m);
     feed.scrollTop = feed.scrollHeight;
+    if (!open) {
+      const fab = document.getElementById('coach-fab');
+      if (fab && !fab.querySelector('.fab-badge')) fab.append(C.el('span', { class: 'fab-badge' }));
+    }
     return m;
   };
 
@@ -118,6 +151,7 @@ Your job is to TEACH, not to do the work. Rules:
 
   async function helpAtLevel(level) {
     const labels = { hint: 'hint', concept: 'concept', example: 'example', fix: 'suggest fix', solve: 'solve' };
+    C.coachOpen();
     userSay(`Help me (${labels[level] || level})`);
 
     if (await askPip(`Please help me with the current task/code at help level "${level}".`, level)) return;
@@ -157,6 +191,7 @@ Your job is to TEACH, not to do the work. Rules:
   // ---------- quick actions ----------
 
   C.coachExplainCode = async function () {
+    C.coachOpen();
     const sel = C.selectedCode();
     userSay(sel ? 'Explain the selected code' : 'Explain this code');
     if (!C.state.openFile) { C.coachSay('Open a file first and I\'ll happily explain it!'); return; }
@@ -180,6 +215,7 @@ Your job is to TEACH, not to do the work. Rules:
   };
 
   C.coachExplainError = async function () {
+    C.coachOpen();
     userSay('Explain the error');
     const run = C.state.lastRun;
     if (!run || !run.stderr) { C.coachSay('No error to explain — nice. Run your code and if something breaks, I\'ll translate it.'); return; }
@@ -190,6 +226,7 @@ Your job is to TEACH, not to do the work. Rules:
   };
 
   C.coachWhatNext = async function () {
+    C.coachOpen();
     userSay("What should I do next?");
     const lesson = C.currentLesson();
     if (lesson && !C.state.progress.lessonsDone[lesson.id]) {
@@ -204,8 +241,9 @@ Your job is to TEACH, not to do the work. Rules:
   // ---------- stuck detection entry ----------
 
   C.coachOfferHelp = function (friendly) {
-    C.setMascot('coach-mascot', 'oops', 44);
-    setTimeout(() => C.setMascot('coach-mascot', 'happy', 44), 4000);
+    C.coachOpen();
+    C.setMascot('coach-mascot', 'oops');
+    setTimeout(() => C.setMascot('coach-mascot', 'happy'), 4000);
     C.coachSay(friendly
       ? `I noticed this one's being stubborn: **${friendly.title}**. Totally normal — want a **Hint**, or should I **suggest a fix**? The buttons below are ready.`
       : 'That error has come back a few times — happens to every single programmer. Want me to take a look? Try **Hint** or **Suggest fix** below.', 'pip noticed');

@@ -66,7 +66,6 @@
           C._autosaveT = setTimeout(() => C.saveCurrent(false), 900);
         });
 
-        buildSymbolbar();
         resolve();
       });
     });
@@ -163,34 +162,6 @@
         }, C.el('i', { class: 'codicon codicon-close' })));
       tab.addEventListener('click', () => C.openFile(p));
       host.append(tab);
-    }
-  }
-
-  // ---------- symbol toolbar ----------
-
-  function buildSymbolbar() {
-    const bar = document.getElementById('symbolbar');
-    bar.append(C.el('span', { class: 'sym-label' }, 'QUICK SYMBOLS'));
-    for (const s of C.SYMBOLS) {
-      bar.append(C.el('button', {
-        class: 'sym-btn',
-        title: s.action === 'indent' ? 'Indent the current line' : `Insert ${s.label}`,
-        onclick: () => {
-          if (!editor || !C.state.openFile) return;
-          if (s.action === 'indent') { editor.trigger('codley', 'editor.action.indentLines', null); editor.focus(); return; }
-          let text = s.insert;
-          if (s.jsAlt && /javascript|cpp|java/.test(editor.getModel().getLanguageId())) text = s.jsAlt;
-          const cursorMark = text.indexOf('$0');
-          const clean = text.replace('$0', '');
-          const sel = editor.getSelection();
-          editor.executeEdits('codley', [{ range: sel, text: clean }]);
-          if (cursorMark >= 0) {
-            const pos = editor.getPosition();
-            editor.setPosition({ lineNumber: pos.lineNumber, column: pos.column - (clean.length - cursorMark) });
-          }
-          editor.focus();
-        }
-      }, s.label));
     }
   }
 

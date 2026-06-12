@@ -347,23 +347,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .tab .tab-x:hover { opacity: 1; background: var(--bg-active); }
 .tab .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text); opacity: 0.7; }
 
-.symbolbar {
-  display: flex; gap: 5px; align-items: center;
-  padding: 5px 10px;
-  background: var(--bg-side);
-  border-bottom: 1px solid var(--border);
-  overflow-x: auto;
-}
-.sym-btn {
-  background: transparent; border: 1px solid var(--border-strong);
-  color: var(--text); font-family: var(--font-code);
-  border-radius: var(--radius-sm); padding: 3px 9px; font-size: 12px;
-  min-height: 24px;
-  transition: background 0.12s var(--ease-out);
-}
-.sym-btn:hover { background: var(--bg-hover); }
-.sym-label { color: var(--faint); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; margin-right: 4px; }
-
 .editor-host { flex: 1; position: relative; min-height: 120px; }
 #monaco-mount { position: absolute; inset: 0; }
 
@@ -455,90 +438,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   font-family: var(--font-code); font-size: 12.5px; padding: 8px 10px;
 }
 #stdin-box:focus { outline: none; border-color: var(--accent); }
-
-/* ============================================================
-   Coach panel
-   ============================================================ */
-.coach {
-  width: 310px; flex: 0 0 310px;
-  display: flex; flex-direction: column;
-  background: var(--bg-side);
-  border-left: 1px solid var(--border);
-}
-.coach.hidden-panel { display: none; }
-
-.coach-head {
-  display: flex; align-items: center; gap: 10px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
-}
-.coach-mascot {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.coach-mascot .codicon { font-size: 17px; color: var(--accent); }
-.coach-name { font-weight: 600; font-size: 13px; color: var(--text-bright); }
-.coach-sub { color: var(--faint); font-size: 11.5px; }
-
-.coach-feed {
-  flex: 1; overflow-y: auto;
-  padding: 12px;
-  display: flex; flex-direction: column; gap: 8px;
-}
-.msg { max-width: 95%; border-radius: var(--radius); padding: 9px 12px; font-size: 12.5px; line-height: 1.55; animation: msgIn 0.18s var(--ease-out); }
-@keyframes msgIn { from { opacity: 0; transform: translateY(4px); } }
-@media (prefers-reduced-motion: reduce) { .msg { animation: none; } }
-.msg.pip { background: var(--bg-editor); border: 1px solid var(--border); align-self: flex-start; }
-.msg.user { background: var(--accent-soft); border: 1px solid transparent; align-self: flex-end; color: var(--text-bright); }
-.msg.pip.thinking { color: var(--faint); font-style: italic; }
-.msg code, .console-body code {
-  font-family: var(--font-code); font-size: 11.5px;
-  background: var(--bg-active); border-radius: 3px; padding: 1px 5px;
-}
-.msg pre {
-  background: var(--bg-side); border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm); padding: 8px 10px; overflow-x: auto;
-  font-family: var(--font-code); font-size: 11.5px; line-height: 1.5;
-}
-.msg .msg-tag { display: block; font-size: 9.5px; font-weight: 600; letter-spacing: 0.07em; color: var(--faint); margin-bottom: 4px; text-transform: uppercase; }
-
-.coach-help-levels { padding: 10px 12px 4px; border-top: 1px solid var(--border); }
-.hl-label { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint); margin-bottom: 7px; text-transform: uppercase; }
-.hl-row { display: flex; flex-wrap: wrap; gap: 5px; }
-.hl-btn {
-  background: var(--bg-input); border: 1px solid var(--border-strong);
-  color: var(--text); border-radius: 999px;
-  padding: 4px 11px; font-size: 11.5px; font-weight: 500;
-  min-height: 24px;
-  transition: background 0.12s var(--ease-out), border-color 0.12s var(--ease-out);
-}
-.hl-btn:hover { background: var(--bg-hover); border-color: var(--accent); }
-
-.coach-quick { display: flex; gap: 5px; padding: 8px 12px; flex-wrap: wrap; }
-.qa-btn {
-  flex: 1; min-width: 84px;
-  background: transparent; border: 1px solid var(--border-strong);
-  color: var(--muted); border-radius: var(--radius-sm);
-  padding: 6px 6px; font-size: 11.5px; font-weight: 500;
-  transition: color 0.12s var(--ease-out), background 0.12s var(--ease-out);
-}
-.qa-btn:hover { color: var(--text-bright); background: var(--bg-hover); }
-
-.coach-ask {
-  display: flex; gap: 6px;
-  padding: 8px 12px 12px;
-}
-.coach-ask input {
-  flex: 1;
-  background: var(--bg-input); border: 1px solid var(--border-strong);
-  border-radius: var(--radius); color: var(--text);
-  padding: 7px 12px; font-size: 12.5px; font-family: var(--font-ui);
-  min-height: 30px;
-}
-.coach-ask input::placeholder { color: var(--faint); }
-.coach-ask input:focus { outline: none; border-color: var(--accent); }
 
 /* ============================================================
    Lesson panel
@@ -816,7 +715,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   font-size: 14.5px; line-height: 1.7;
 }
 #lesson-reader .lesson-task .lt-tag { color: var(--accent); }
-#lesson-reader .lesson-actions { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg-side) 30%); padding: 18px 0 4px; }
+#lesson-reader .lesson-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 8px; }
 
 /* ---------- curriculum tree (Learn side panel) ---------- */
 .curr-group { margin-bottom: 4px; }
@@ -867,3 +766,101 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   color: transparent; font-size: 11px;
 }
 .pt-check.on { background: var(--green-deep); border-color: var(--green-deep); color: #fff; }
+
+
+/* ============================================================
+   Pip — floating coach (bottom right)
+   ============================================================ */
+.coach-fab {
+  position: fixed; right: 22px; bottom: 40px; z-index: 90;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  transition: transform 0.13s var(--ease-out), border-color 0.13s var(--ease-out);
+}
+.coach-fab .codicon { font-size: 20px; }
+.coach-fab:hover { transform: scale(1.07); border-color: var(--accent); }
+.coach-fab .fab-badge {
+  position: absolute; top: -1px; right: -1px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--bg-editor);
+}
+
+.coach-window {
+  position: fixed; right: 22px; bottom: 100px; z-index: 95;
+  width: 380px; max-width: calc(100vw - 44px);
+  height: 540px; max-height: calc(100vh - 150px);
+  display: flex; flex-direction: column;
+  background: #101012;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  animation: coachIn 0.16s var(--ease-out);
+}
+@keyframes coachIn { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .coach-window { animation: none; } }
+
+.coach-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.coach-mascot {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent-soft);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.coach-mascot .codicon { font-size: 15px; color: var(--accent); }
+.coach-name { font-family: var(--font-serif); font-size: 17px; color: var(--text-bright); }
+.coach-sub { color: var(--faint); font-size: 11.5px; }
+.ch-close {
+  margin-left: auto; background: none; border: none; color: var(--muted);
+  padding: 5px; border-radius: 5px; display: inline-flex;
+}
+.ch-close:hover { color: var(--text-bright); background: var(--bg-hover); }
+
+.coach-feed {
+  flex: 1; overflow-y: auto;
+  padding: 14px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.msg { max-width: 94%; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; line-height: 1.6; }
+.msg.pip { background: var(--bg-input); border: 1px solid var(--border); align-self: flex-start; }
+.msg.user { background: var(--accent-soft); border: 1px solid rgba(251, 191, 36, 0.25); color: var(--text-bright); align-self: flex-end; }
+.msg.pip.thinking { color: var(--faint); font-style: italic; }
+.msg .msg-tag { display: block; font-size: 9.5px; font-weight: 600; letter-spacing: 0.07em; color: var(--faint); margin-bottom: 4px; text-transform: uppercase; }
+.msg code {
+  font-family: var(--font-code); font-size: 11.5px;
+  background: var(--bg-active); border-radius: 4px; padding: 1px 5px;
+}
+.msg pre {
+  background: var(--bg-side); border: 1px solid var(--border-strong);
+  border-radius: 7px; padding: 8px 10px; overflow-x: auto;
+  font-family: var(--font-code); font-size: 11.5px; line-height: 1.55;
+}
+
+.coach-help-levels { padding: 10px 14px 4px; border-top: 1px solid var(--border); }
+.hl-label { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--faint); margin-bottom: 7px; text-transform: uppercase; }
+.hl-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.hl-btn {
+  background: var(--bg-input); border: 1px solid var(--border-strong);
+  color: var(--text); border-radius: 999px;
+  padding: 4px 11px; font-size: 11.5px;
+}
+.hl-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.coach-ask { display: flex; gap: 7px; padding: 8px 14px 13px; }
+.coach-ask input {
+  flex: 1;
+  background: var(--bg-side); border: 1px solid var(--border-strong);
+  border-radius: 999px; color: var(--text);
+  padding: 7px 14px; font-size: 12.5px; font-family: var(--font-ui);
+  min-height: 30px;
+}
+.coach-ask input::placeholder { color: var(--faint); }
+.coach-ask input:focus { outline: none; border-color: var(--accent); }
+.coach-ask .btn { border-radius: 999px; }

@@ -42,9 +42,6 @@
         <div class="xp-chip" id="xp-chip" title="Your learning progress">
           <i class="codicon codicon-star-full"></i> <span id="xp-count">0</span> XP
         </div>
-        <button class="icon-btn" id="btn-coach-toggle" title="Show or hide Pip, your coach">
-          <i class="codicon codicon-comment-discussion"></i>
-        </button>
       </div>
     </header>
 
@@ -71,7 +68,6 @@
       <!-- Editor column -->
       <main class="center">
         <div class="tabs" id="tabs"></div>
-        <div class="symbolbar" id="symbolbar"></div>
         <div class="editor-host no-reader" id="editor-host">
           <div id="lesson-reader"></div>
           <div class="editor-empty" id="editor-empty">
@@ -108,36 +104,6 @@
         </section>
       </main>
 
-      <!-- Coach panel -->
-      <aside class="coach" id="coach-panel">
-        <div class="coach-head">
-          <div class="coach-mascot" id="coach-mascot"><i class="codicon codicon-sparkle"></i></div>
-          <div>
-            <div class="coach-name">Pip</div>
-            <div class="coach-sub" id="coach-mood-text">your coding coach</div>
-          </div>
-        </div>
-        <div class="coach-feed" id="coach-feed"></div>
-        <div class="coach-help-levels" id="help-levels">
-          <div class="hl-label">How much help do you want?</div>
-          <div class="hl-row">
-            <button class="hl-btn" data-level="hint">Hint</button>
-            <button class="hl-btn" data-level="concept">Teach me</button>
-            <button class="hl-btn" data-level="example">Example</button>
-            <button class="hl-btn" data-level="fix">Suggest fix</button>
-            <button class="hl-btn" data-level="solve">Solve it</button>
-          </div>
-        </div>
-        <div class="coach-quick">
-          <button class="qa-btn" id="qa-explain-code">Explain this code</button>
-          <button class="qa-btn" id="qa-explain-error">Explain the error</button>
-          <button class="qa-btn" id="qa-next">What's next?</button>
-        </div>
-        <form class="coach-ask" id="coach-form">
-          <input id="coach-input" type="text" placeholder="Ask Pip anything…" autocomplete="off" />
-          <button type="submit" class="btn btn-small btn-primary">Ask</button>
-        </form>
-      </aside>
     </div>
 
     <footer class="statusbar">

@@ -173,20 +173,17 @@
       C.el('div', { class: 'lesson-task' },
         C.el('div', { class: 'lt-tag' }, 'Task'),
         C.el('div', { html: C.mdLite(lesson.task) })),
-      C.el('div', { class: 'reader-body' }, 'Write it in the editor on the right, press Run, then check your work.'));
+      C.el('div', { class: 'reader-body' }, 'Write it in the editor on the right, press Run, then check your work.'),
+      C.el('div', { class: 'lesson-actions' },
+        C.el('button', { class: 'btn btn-check', onclick: () => C.checkLesson() }, C.el('i', { class: 'codicon codicon-check' }), 'Check my work'),
+        C.el('button', { class: 'btn btn-ghost btn-small', onclick: () => C.coachWhatNext() }, 'I\'m lost')));
 
     const nav = C.el('div', { class: 'lesson-nav' });
     if (index > 0) nav.append(C.el('button', { class: 'mini-btn', onclick: () => C.startLesson(pack, index - 1) }, 'Previous'));
     if (done && index < pack.lessons.length - 1) {
       nav.append(C.el('button', { class: 'mini-btn', style: 'margin-left:auto', onclick: () => C.startLesson(pack, index + 1) }, 'Next lesson'));
     }
-
-    r.append(
-      C.el('div', { class: 'lesson-actions' },
-        C.el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
-          C.el('button', { class: 'btn btn-check', onclick: () => C.checkLesson() }, C.el('i', { class: 'codicon codicon-check' }), 'Check my work'),
-          C.el('button', { class: 'btn btn-ghost btn-small', onclick: () => C.coachWhatNext() }, 'I\'m lost')),
-        nav));
+    r.append(nav);
   }
 
   // ============================================================
@@ -299,8 +296,8 @@
   };
 
   function checkFailed(message) {
+    C.coachOpen();
     C.coachSay(message, 'check result');
-    C.toast('Not quite yet — keep going!', 'Pip left you a note in the coach panel.');
   }
 
 })(window.Codley);
