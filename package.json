@@ -7,7 +7,8 @@
   "scripts": {
     "start": "env -u ELECTRON_RUN_AS_NODE electron .",
     "smoke": "env -u ELECTRON_RUN_AS_NODE CODLEY_SMOKE=1 electron .",
-    "e2e": "env -u ELECTRON_RUN_AS_NODE CODLEY_E2E=1 electron ."
+    "e2e": "env -u ELECTRON_RUN_AS_NODE CODLEY_E2E=1 electron .",
+    "shots": "env -u ELECTRON_RUN_AS_NODE CODLEY_SHOTS=1 electron ."
   },
   "author": "rishith",
   "license": "MIT",

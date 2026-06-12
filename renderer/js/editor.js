@@ -25,19 +25,20 @@
       require.config({ paths: { vs: '../node_modules/monaco-editor/min/vs' } });
       require(['vs/editor/editor.main'], () => {
         // VS Code's own dark syntax theme, aligned to the Dark Modern chrome
-        monaco.editor.defineTheme('codley-dark', {
-          base: 'vs-dark',
+        monaco.editor.defineTheme('codley-light', {
+          base: 'vs',
           inherit: true,
           rules: [],
           colors: {
-            'editor.background': '#0a0a0c',
-            'editor.lineHighlightBackground': '#131316',
-            'editorLineNumber.activeForeground': '#fbbf24'
+            'editor.background': '#ffffff',
+            'editor.lineHighlightBackground': '#f7f7f9',
+            'editorLineNumber.foreground': '#c4c4cc',
+            'editorLineNumber.activeForeground': '#b45309'
           }
         });
 
         editor = monaco.editor.create(document.getElementById('monaco-mount'), {
-          theme: 'codley-dark',
+          theme: 'codley-light',
           fontFamily: '"SF Mono", Menlo, Monaco, "Cascadia Code", Consolas, monospace',
           fontSize: 14,
           lineHeight: 1.6,

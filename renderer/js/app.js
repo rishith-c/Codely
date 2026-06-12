@@ -40,7 +40,7 @@
   } catch (err) {
     console.error('Boot failed:', err);
     document.body.insertAdjacentHTML('beforeend',
-      `<div style="position:fixed;inset:0;background:#1f1f1f;color:#f14c4c;display:flex;align-items:center;justify-content:center;font-family:sans-serif;z-index:999">
+      `<div style="position:fixed;inset:0;background:#ffffff;color:#d70015;display:flex;align-items:center;justify-content:center;font-family:sans-serif;z-index:999">
         Codley failed to start: ${String(err && err.message || err)}</div>`);
     if (window.codley?.app?.isE2E) window.codley.app.e2eDone(false, 'boot failed: ' + String(err && err.message || err));
   }

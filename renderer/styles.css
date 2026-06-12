@@ -4,32 +4,32 @@
  * system type, one calm blue accent, generous targets, minimal motion. */
 
 :root {
-  /* StudyDSA near-black surfaces, VS Code chrome */
-  --bg-editor: #0a0a0c;
-  --bg-side: #030305;
-  --bg-hover: #1b1b1e;
-  --bg-active: #232326;
-  --bg-input: #171719;
-  --border: #232325;
-  --border-strong: #353537;
+  /* Apple-light surfaces, StudyDSA structure */
+  --bg-editor: #ffffff;
+  --bg-side: #f5f5f7;
+  --bg-hover: #e8e8ed;
+  --bg-active: #e2e2e8;
+  --bg-input: #ffffff;
+  --border: #e3e3e8;
+  --border-strong: #cfcfd6;
 
-  /* text */
-  --text: #d4d4d4;
-  --text-bright: #ffffff;
-  --muted: #9d9d9d;
-  --faint: #6a6a6e;
+  /* ink */
+  --text: #1d1d1f;
+  --text-bright: #000000;
+  --muted: #6e6e73;
+  --faint: #9b9ba1;
 
-  /* StudyDSA accents: amber primary, green success, blue links */
-  --accent: #fbbf24;
-  --accent-ink: #1c1503;
-  --accent-hover: #f5b30a;
-  --accent-soft: rgba(251, 191, 36, 0.14);
-  --blue: #60a5fa;
-  --green: #4ade80;
-  --green-deep: #16a34a;
-  --error: #f87171;
-  --error-soft: rgba(248, 113, 113, 0.1);
-  --warn: #fbbf24;
+  /* StudyDSA amber, tuned for white paper */
+  --accent: #b45309;
+  --accent-ink: #ffffff;
+  --accent-hover: #92400e;
+  --accent-soft: #faf1e4;
+  --blue: #0066cc;
+  --green: #16a34a;
+  --green-deep: #15803d;
+  --error: #d70015;
+  --error-soft: #fdecee;
+  --warn: #b45309;
 
   --font-serif: "Instrument Serif", Georgia, serif;
 
@@ -56,19 +56,20 @@ body {
 
 .hidden { display: none !important; }
 button { font-family: inherit; cursor: pointer; }
-::selection { background: rgba(0, 120, 212, 0.35); }
+::selection { background: #f3dfb9; }
 
 button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+.monaco-editor textarea:focus-visible { outline: none; }   /* monaco's hidden input */
 
 .codicon { font-size: 16px; line-height: 1; vertical-align: middle; }
 
 /* ---------- scrollbars (VS Code style) ---------- */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: rgba(121, 121, 121, 0.35); }
-::-webkit-scrollbar-thumb:hover { background: rgba(121, 121, 121, 0.55); }
+::-webkit-scrollbar-thumb { background: rgba(60, 60, 67, 0.25); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(60, 60, 67, 0.45); }
 ::-webkit-scrollbar-track { background: transparent; }
 
 /* ============================================================
@@ -365,7 +366,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   flex: 0 0 210px;
   display: flex; flex-direction: column;
   border-top: 1px solid var(--border);
-  background: var(--bg-editor);
+  background: #fafafa;
   transition: flex-basis 0.18s var(--ease-out);
 }
 .console.collapsed { flex-basis: 35px; }
@@ -412,7 +413,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .friendly-error {
   font-family: var(--font-ui);
   background: var(--error-soft);
-  border: 1px solid rgba(241, 76, 76, 0.25);
+  border: 1px solid #f3c2c8;
   border-left: 3px solid var(--error);
   border-radius: var(--radius-sm);
   padding: 10px 12px; margin: 8px 0;
@@ -458,7 +459,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   font-family: var(--font-code); font-size: 11.5px; line-height: 1.55;
 }
 .lesson-task {
-  background: var(--accent-soft); border: 1px solid rgba(0, 120, 212, 0.3);
+  background: var(--accent-soft); border: 1px solid #ecd9b8;
   border-radius: var(--radius); padding: 12px; margin: 12px 0;
 }
 .lesson-task .lt-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; color: var(--accent); text-transform: uppercase; }
@@ -563,7 +564,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   padding: 10px 14px; min-width: 240px; max-width: 340px;
   font-size: 12.5px; font-weight: 500;
   color: var(--text-bright);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
   animation: toastIn 0.2s var(--ease-out);
 }
 .toast.green { border-left-color: var(--green-deep); }
@@ -599,13 +600,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
 .modal-back {
   position: fixed; inset: 0; z-index: 150;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(29, 29, 31, 0.35);
   display: flex; align-items: center; justify-content: center;
 }
 .modal {
   background: var(--bg-side); border: 1px solid var(--border-strong);
   border-radius: 10px; padding: 20px; width: 420px; max-width: 90vw;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
   animation: obIn 0.18s var(--ease-out);
 }
 .modal h3 { font-size: 14px; font-weight: 600; margin: 0 0 6px; color: var(--text-bright); }
@@ -740,7 +741,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 /* task card */
 #lesson-reader .lesson-task {
   background: var(--accent-soft);
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  border: 1px solid #ecd9b8;
   border-radius: 10px;
   padding: 16px 18px; margin: 22px 0;
   font-size: 14.5px; line-height: 1.7;
@@ -806,7 +807,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   margin-top: 36px;
   border: 1px solid var(--border-strong);
   border-radius: 12px;
-  background: #101012;
+  background: var(--bg-side);
   overflow: hidden;
 }
 .coach-card-head {
@@ -830,7 +831,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .msg { max-width: 94%; border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.6; }
 .msg.pip { background: var(--bg-input); border: 1px solid var(--border); align-self: flex-start; }
-.msg.user { background: var(--accent-soft); border: 1px solid rgba(251, 191, 36, 0.25); color: var(--text-bright); align-self: flex-end; }
+.msg.user { background: var(--accent-soft); border: 1px solid #ecd9b8; color: var(--text-bright); align-self: flex-end; }
 .msg.pip.thinking { color: var(--faint); font-style: italic; }
 .msg .msg-tag { display: block; font-size: 9.5px; font-weight: 600; letter-spacing: 0.07em; color: var(--faint); margin-bottom: 4px; text-transform: uppercase; }
 .msg code { font-family: var(--font-code); font-size: 11.5px; background: var(--bg-active); border-radius: 4px; padding: 1px 5px; }
@@ -905,3 +906,43 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   border-color: transparent; font-weight: 600;
 }
 .btn-nav.next:hover { background: var(--accent-hover); color: var(--accent-ink); }
+
+
+/* ============================================================
+   New file — a full screen, not a dialog
+   ============================================================ */
+.newfile-screen {
+  position: fixed; inset: 0; z-index: 120;
+  background: var(--bg-editor);
+  display: flex; align-items: center; justify-content: center;
+  animation: obIn 0.18s var(--ease-out);
+}
+.newfile-screen .nf-cancel { position: absolute; top: 18px; left: 18px; font-size: 13px; }
+.nf-inner { width: 660px; max-width: 92vw; text-align: center; }
+.nf-inner h1 {
+  font-family: var(--font-serif); font-weight: 400;
+  font-size: 42px; color: var(--text-bright); margin: 0 0 8px;
+}
+.nf-sub { color: var(--muted); font-size: 15px; margin: 0 0 30px; }
+.nf-grid { justify-content: center; margin-bottom: 26px; }
+.nf-grid .lang-opt { min-width: 110px; max-width: 120px; padding: 20px 10px 14px; gap: 10px; font-size: 12.5px; }
+.nf-grid .lang-opt svg { width: 42px; height: 42px; }
+.nf-inner .np-row { justify-content: center; margin-bottom: 22px; }
+.nf-name {
+  width: 300px; height: 46px;
+  border: 1.5px solid var(--border-strong); border-radius: 10px;
+  background: var(--bg-input); color: var(--text);
+  font-size: 16px; text-align: center; font-family: var(--font-code);
+}
+.nf-name:focus { outline: none; border-color: var(--accent); }
+.nf-inner .np-ext { font-size: 16px; }
+.nf-create { margin: 0 auto; padding: 10px 26px; font-size: 14.5px; }
+
+/* serif brand mark */
+.brand-mark, .ob-mascot {
+  font-family: var(--font-serif);
+  background: var(--text-bright);
+  color: #ffffff;
+}
+.brand-mark { font-size: 13px; line-height: 1; }
+.ob-mascot { font-size: 34px; border-radius: 16px; }

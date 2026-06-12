@@ -253,13 +253,14 @@ function createWindow() {
     minWidth: 1000,
     minHeight: 640,
     title: 'Codley',
-    backgroundColor: '#16120f',
+    backgroundColor: '#ffffff',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
+      backgroundThrottling: false,
       additionalArguments: process.env.CODLEY_E2E ? ['--codley-e2e'] : []
     }
   });
@@ -280,6 +281,58 @@ function createWindow() {
     setTimeout(() => { console.error('E2E TIMEOUT'); app.exit(1); }, 60000);
   }
 
+  // CODLEY_SHOTS: tour every screen, save a PNG per view, exit.
+  if (process.env.CODLEY_SHOTS) {
+    const SHOTS_DIR = path.join(os.tmpdir(), 'codley-shots');
+    fs.mkdirSync(SHOTS_DIR, { recursive: true });
+    const js = (code) => mainWindow.webContents.executeJavaScript(`(async () => { ${code} })()`, true);
+    const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+    const shot = async (name) => {
+      await settle(700);
+      mainWindow.webContents.invalidate();   // force a fresh composite — capturePage can race repaints
+      await settle(800);
+      const img = await mainWindow.webContents.capturePage();
+      fs.writeFileSync(path.join(SHOTS_DIR, name + '.png'), img.toPNG());
+      console.log('SHOT', name);
+    };
+    ipcMain.once('smoke:booted', async () => {
+      try {
+        mainWindow.show();
+        mainWindow.focus();
+        await settle(2500);                       // fonts + monaco
+        await shot('1-onboarding');
+        await js(`Codley.state.profile = { name: 'Ada', learnPath: 'python', onboarded: true };
+                  Codley.saveProgress();
+                  document.getElementById('onboarding').classList.add('hidden');
+                  document.getElementById('app').classList.remove('hidden');
+                  Codley.bootCoach();`);
+        await js(`await Codley.startLesson(Codley.LESSON_PACKS.python, 0);`);
+        await settle(1500);
+        await shot('2-lesson');
+        await js(`document.querySelector('.coach-card')?.scrollIntoView({ block: 'end' });`);
+        await shot('3-lesson-coach');
+        await js(`Codley.openPractice(Codley.LESSON_PACKS.python);`);
+        await shot('4-practice');
+        await js(`if (Codley.newFilePicker) Codley.newFilePicker();`);
+        await shot('5-new-file');
+        await js(`document.querySelector('.nf-cancel')?.click(); Codley.switchView('files');`);
+        await shot('6-files');
+        await js(`Codley.switchView('build');`);
+        await shot('7-build');
+        await js(`Codley.switchView('awards');`);
+        await shot('8-awards');
+        await js(`Codley.switchView('settings');`);
+        await shot('9-settings');
+        console.log('SHOTS DONE', SHOTS_DIR);
+        app.exit(0);
+      } catch (err) {
+        console.error('SHOTS FAIL', err);
+        app.exit(1);
+      }
+    });
+    setTimeout(() => { console.error('SHOTS TIMEOUT'); app.exit(1); }, 90000);
+  }
+
   if (process.env.CODLEY_SMOKE) {
     let booted = false;
     ipcMain.once('smoke:booted', () => {
@@ -294,6 +347,10 @@ function createWindow() {
       }
     }, 20000);
   }
+}
+
+if (process.env.CODLEY_E2E || process.env.CODLEY_SHOTS) {
+  app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'codley-test-')));
 }
 
 app.whenReady().then(() => {

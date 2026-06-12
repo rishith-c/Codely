@@ -109,7 +109,7 @@
     const nameInput = C.el('input', { type: 'text', placeholder: 'Your name', value: C.state.profile?.name || '' });
 
     host.append(
-      C.el('h3', {}, 'Setup'),
+      C.el('h3', {}, 'Settings'),
       C.el('div', { class: 'set-group' },
         C.el('label', {}, 'Your name'),
         nameInput,

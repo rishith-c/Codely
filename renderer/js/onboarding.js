@@ -23,7 +23,6 @@
       const overlay = document.getElementById('onboarding');
       const steps = document.getElementById('ob-steps');
       overlay.classList.remove('hidden');
-      C.setMascot('ob-mascot', 'happy');
       const profile = { onboarded: true };
 
       function stepName() {
@@ -41,7 +40,6 @@
 
       function stepLearn() {
         steps.innerHTML = '';
-        C.setMascot('ob-mascot', 'happy');
         steps.append(
           C.el('h1', { html: `Hi ${C.esc(profile.name)}! What do you want to <em>learn</em>?` }),
           C.el('div', { class: 'ob-sub' }, 'You can switch any time — every path is open to you.'),
@@ -56,7 +54,6 @@
 
       function stepBuild() {
         steps.innerHTML = '';
-        C.setMascot('ob-mascot', 'happy');
         steps.append(
           C.el('h1', { html: 'And what do you dream of <em>building</em>?' }),
           C.el('div', { class: 'ob-sub' }, 'This helps Pip (your coach) point you at the right projects.'),
