@@ -224,8 +224,8 @@
 
   // ---------- encouragements ----------
   C.CHEERS = [
-    'Nice work! 🎉', 'You\'re getting it!', 'That\'s exactly right!',
-    'Look at you go! 🚀', 'Beautiful code!', 'Pip is proud of you 🦉'
+    'Nice work!', 'You\'re getting it.', 'That\'s exactly right.',
+    'Look at you go.', 'Clean code — well done.', 'Pip is proud of you.'
   ];
   C.cheer = () => C.CHEERS[Math.floor(Math.random() * C.CHEERS.length)];
 

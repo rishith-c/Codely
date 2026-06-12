@@ -7,7 +7,7 @@
   C.TEMPLATES = [
     {
       id: 'calculator',
-      emoji: '🧮',
+      icon: 'symbol-operator',
       name: 'Calculator',
       lang: 'Python',
       desc: 'A talking calculator that adds, subtracts, multiplies and divides.',
@@ -54,7 +54,7 @@ if result is not None:
     },
     {
       id: 'todo',
-      emoji: '✅',
+      icon: 'checklist',
       name: 'Todo list',
       lang: 'JavaScript',
       desc: 'A tiny task manager that adds, finishes and shows your tasks.',
@@ -105,7 +105,7 @@ showTasks();
     },
     {
       id: 'game',
-      emoji: '🎲',
+      icon: 'game',
       name: 'Guessing game',
       lang: 'Python',
       desc: 'The computer picks a secret number — can you guess it?',
@@ -147,7 +147,7 @@ else:
     },
     {
       id: 'website',
-      emoji: '🌈',
+      icon: 'globe',
       name: 'Personal website',
       lang: 'HTML/CSS',
       desc: 'A stylish one-page site about you. Run it to see it live!',
@@ -213,7 +213,7 @@ h2 { color: #9d8cff; }
     },
     {
       id: 'cli',
-      emoji: '🤖',
+      icon: 'terminal',
       name: 'Quiz bot',
       lang: 'Python',
       desc: 'A command-line quiz that keeps score. Add your own questions!',
@@ -251,7 +251,7 @@ print(f"You scored {score} out of {len(questions)}!")
     },
     {
       id: 'sandbox',
-      emoji: '🏖️',
+      icon: 'beaker',
       name: 'Empty sandbox',
       lang: 'Any',
       desc: 'A blank project with one file of each kind, for free play.',

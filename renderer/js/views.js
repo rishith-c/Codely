@@ -31,8 +31,9 @@
       C.el('p', { class: 'side-sub' }, 'One click creates real files you fully own. Every template ends with "ideas to try" — that\'s where the fun starts.'));
     for (const tpl of C.TEMPLATES) {
       const card = C.el('button', { class: 'tpl-card' },
-        C.el('span', { class: 'tpl-emoji' }, tpl.emoji),
-        C.el('div', { class: 'tpl-name' }, tpl.name),
+        C.el('div', { class: 'tpl-head' },
+          C.el('i', { class: `codicon codicon-${tpl.icon}` }),
+          C.el('span', { class: 'tpl-name' }, tpl.name)),
         C.el('div', { class: 'tpl-desc' }, tpl.desc),
         C.el('span', { class: 'tpl-lang' }, tpl.lang));
       card.addEventListener('click', async () => {
@@ -41,8 +42,8 @@
         await C.refreshExplorer();
         await C.openFile(openPath);
         C.switchView('files');
-        C.toast(`${tpl.emoji} ${tpl.name} created!`, 'Press Run to try it, then make it yours.');
-        C.coachSay(`You just created **${tpl.name}**! Press **Run** to see it work, then scroll to the bottom of the code — I left *ideas to try* there. Change things and see what happens; you can't break anything.`);
+        C.toast(`${tpl.name} created`, 'Press Run to try it, then make it yours.');
+        C.coachSay(`You just created **${tpl.name}**. Press **Run** to see it work, then scroll to the bottom of the code — I left *ideas to try* there. Change things and see what happens; you can't break anything.`);
       });
       host.append(card);
     }
@@ -58,11 +59,11 @@
     const got = Object.keys(p.awards).length;
     host.append(
       C.el('h3', {}, 'Achievements'),
-      C.el('p', { class: 'side-sub' }, `⭐ ${p.xp} XP earned · ${Object.keys(p.lessonsDone).length} lessons done · ${p.runs} programs run · ${got}/${C.AWARDS.length} awards`));
+      C.el('p', { class: 'side-sub' }, `${p.xp} XP earned · ${Object.keys(p.lessonsDone).length} lessons done · ${p.runs} programs run · ${got}/${C.AWARDS.length} awards`));
     for (const a of C.AWARDS) {
       const unlocked = !!p.awards[a.id];
       host.append(C.el('div', { class: 'award' + (unlocked ? '' : ' locked') },
-        C.el('span', { class: 'award-ic' }, a.ic),
+        C.el('span', { class: 'award-ic' }, C.el('i', { class: `codicon codicon-${a.ic}` })),
         C.el('div', {},
           C.el('div', { class: 'award-name' }, a.name),
           C.el('div', { class: 'award-desc' }, a.desc))));

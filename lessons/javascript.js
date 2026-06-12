@@ -6,7 +6,7 @@ window.Codley.LESSON_PACKS = window.Codley.LESSON_PACKS || {};
 window.Codley.LESSON_PACKS.javascript = {
   id: 'javascript',
   name: 'JavaScript',
-  emoji: '⚡',
+  icon: 'symbol-event',
   tagline: 'The language of the web',
   language: 'js',
   fileExt: '.js',

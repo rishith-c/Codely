@@ -41,17 +41,18 @@
 
   // ---------- XP + achievements ----------
 
+  // ic = codicon name
   C.AWARDS = [
-    { id: 'first-run',    ic: '🚀', name: 'Liftoff',         desc: 'Ran your first program' },
-    { id: 'first-error',  ic: '🐛', name: 'Bug hunter',      desc: 'Hit your first error — every coder does!' },
-    { id: 'error-fixed',  ic: '🔧', name: 'Bug squasher',    desc: 'Fixed an error and ran clean' },
-    { id: 'first-lesson', ic: '🎓', name: 'Student',         desc: 'Finished your first lesson' },
-    { id: 'five-lessons', ic: '📚', name: 'Scholar',         desc: 'Finished five lessons' },
-    { id: 'pack-done',    ic: '🏆', name: 'Path champion',   desc: 'Finished a whole learning path' },
-    { id: 'first-project',ic: '🛠️', name: 'Builder',         desc: 'Created a project from a template' },
-    { id: 'ten-runs',     ic: '🔁', name: 'Experimenter',    desc: 'Ran programs 10 times' },
-    { id: 'asked-pip',    ic: '🦉', name: 'Curious mind',    desc: 'Asked Pip a question' },
-    { id: 'xp-100',       ic: '⭐', name: 'Century',         desc: 'Earned 100 XP' }
+    { id: 'first-run',    ic: 'rocket',             name: 'Liftoff',       desc: 'Ran your first program' },
+    { id: 'first-error',  ic: 'bug',                name: 'Bug hunter',    desc: 'Hit your first error — every coder does' },
+    { id: 'error-fixed',  ic: 'wrench',             name: 'Bug squasher',  desc: 'Fixed an error and ran clean' },
+    { id: 'first-lesson', ic: 'mortar-board',       name: 'Student',       desc: 'Finished your first lesson' },
+    { id: 'five-lessons', ic: 'library',            name: 'Scholar',       desc: 'Finished five lessons' },
+    { id: 'pack-done',    ic: 'verified',           name: 'Path champion', desc: 'Finished a whole learning path' },
+    { id: 'first-project',ic: 'tools',              name: 'Builder',       desc: 'Created a project from a template' },
+    { id: 'ten-runs',     ic: 'refresh',            name: 'Experimenter',  desc: 'Ran programs 10 times' },
+    { id: 'asked-pip',    ic: 'comment-discussion', name: 'Curious mind',  desc: 'Asked Pip a question' },
+    { id: 'xp-100',       ic: 'star-full',          name: 'Century',       desc: 'Earned 100 XP' }
   ];
 
   C.addXP = function (amount) {
@@ -68,7 +69,7 @@
     if (!a) return false;
     p.awards[id] = Date.now();
     C.saveProgress();
-    C.toast(`${a.ic} Achievement: ${a.name}`, a.desc, 'green');
+    C.toast(`Achievement unlocked: ${a.name}`, a.desc, 'green');
     C.confetti();
     if (C.renderAwards) C.renderAwards();
     return true;

@@ -24,45 +24,23 @@
     return new Promise((resolve) => {
       require.config({ paths: { vs: '../node_modules/monaco-editor/min/vs' } });
       require(['vs/editor/editor.main'], () => {
-        monaco.editor.defineTheme('codley-warm', {
+        // VS Code's own dark syntax theme, aligned to the Dark Modern chrome
+        monaco.editor.defineTheme('codley-dark', {
           base: 'vs-dark',
           inherit: true,
-          rules: [
-            { token: 'comment', foreground: '7d6f5d', fontStyle: 'italic' },
-            { token: 'string', foreground: '97cc82' },
-            { token: 'number', foreground: 'ffc56e' },
-            { token: 'keyword', foreground: 'f5a93f' },
-            { token: 'identifier', foreground: 'f3ead9' },
-            { token: 'type', foreground: '87b8e8' },
-            { token: 'delimiter', foreground: 'c9b89f' },
-            { token: 'tag', foreground: 'ff8f7d' },
-            { token: 'attribute.name', foreground: 'ffc56e' },
-            { token: 'attribute.value', foreground: '97cc82' }
-          ],
+          rules: [],
           colors: {
-            'editor.background': '#16120f',
-            'editor.foreground': '#f3ead9',
-            'editor.lineHighlightBackground': '#1f1913',
-            'editorLineNumber.foreground': '#574a3b',
-            'editorLineNumber.activeForeground': '#f5a93f',
-            'editorCursor.foreground': '#f5a93f',
-            'editor.selectionBackground': '#3d3120',
-            'editorIndentGuide.background1': '#2c241b',
-            'editorBracketHighlight.foreground1': '#f5a93f',
-            'editorBracketHighlight.foreground2': '#87b8e8',
-            'editorBracketHighlight.foreground3': '#97cc82',
-            'editorWidget.background': '#1d1813',
-            'editorWidget.border': '#382e23',
-            'editorSuggestWidget.selectedBackground': '#33291d',
-            'scrollbarSlider.background': '#3b312766'
+            'editor.background': '#1f1f1f',
+            'editor.lineHighlightBackground': '#242424',
+            'editorLineNumber.activeForeground': '#cccccc'
           }
         });
 
         editor = monaco.editor.create(document.getElementById('monaco-mount'), {
-          theme: 'codley-warm',
-          fontFamily: '"JetBrains Mono", Menlo, monospace',
-          fontSize: 15,
-          lineHeight: 1.7,
+          theme: 'codley-dark',
+          fontFamily: '"SF Mono", Menlo, Monaco, "Cascadia Code", Consolas, monospace',
+          fontSize: 14,
+          lineHeight: 1.6,
           minimap: { enabled: false },
           fontLigatures: true,
           padding: { top: 14 },
@@ -179,7 +157,7 @@
         C.el('button', {
           class: 'tab-x', title: 'Close',
           onclick: (e) => { e.stopPropagation(); C.closeTab(p); }
-        }, '✕'));
+        }, C.el('i', { class: 'codicon codicon-close' })));
       tab.addEventListener('click', () => C.openFile(p));
       host.append(tab);
     }

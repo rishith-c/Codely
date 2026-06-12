@@ -266,9 +266,14 @@ function createWindow() {
   mainWindow.on('closed', () => { mainWindow = null; });
 
   if (process.env.CODLEY_E2E) {
-    ipcMain.once('e2e:done', (_e, { pass, log }) => {
+    ipcMain.once('e2e:done', async (_e, { pass, log }) => {
       console.log(log);
       console.log(pass ? 'E2E PASS' : 'E2E FAIL');
+      try {
+        await new Promise((r) => setTimeout(r, 1800)); // let animations settle before capture
+        const img = await mainWindow.webContents.capturePage();
+        fs.writeFileSync(path.join(os.tmpdir(), 'codley-e2e.png'), img.toPNG());
+      } catch { /* screenshot is best-effort */ }
       setTimeout(() => app.exit(pass ? 0 : 1), 200);
     });
     setTimeout(() => { console.error('E2E TIMEOUT'); app.exit(1); }, 60000);

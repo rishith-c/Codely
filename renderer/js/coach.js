@@ -36,7 +36,7 @@
     });
 
     const name = C.state.profile?.name;
-    C.coachSay(`Hi${name ? ' ' + name : ''}! I'm **Pip** 🦉 I'm here whenever you're confused, stuck, or just curious.\n\nTry the buttons below, or type any question. There are no silly questions here.`);
+    C.coachSay(`Hi${name ? ' ' + name : ''}, I'm **Pip** — your coach. I'm here whenever you're confused, stuck, or just curious.\n\nTry the buttons below, or type any question. There are no silly questions here.`);
   };
 
   // ---------- feed ----------
@@ -117,7 +117,7 @@ Your job is to TEACH, not to do the work. Rules:
   // ---------- progressive help levels ----------
 
   async function helpAtLevel(level) {
-    const labels = { hint: '💡 hint', concept: '📖 concept', example: '🧪 example', fix: '🔧 fix', solve: '✨ solve' };
+    const labels = { hint: 'hint', concept: 'concept', example: 'example', fix: 'suggest fix', solve: 'solve' };
     userSay(`Help me (${labels[level] || level})`);
 
     if (await askPip(`Please help me with the current task/code at help level "${level}".`, level)) return;
@@ -148,7 +148,7 @@ Your job is to TEACH, not to do the work. Rules:
         else C.coachSay('Nothing looks broken right now. Run your code and if it errors, press me again!', 'fix');
         break;
       case 'solve':
-        if (lesson) C.coachSay(`I won't rob you of the win 😄 — but here's the example again, which is 90% of the answer. Change the details to match the task:\n\`\`\`\n${lesson.example}\n\`\`\`\nFor full solutions, add an AI key in **Setup** and I can write and explain the whole thing.`, 'solve');
+        if (lesson) C.coachSay(`I won't rob you of the win — but here's the example again, which is 90% of the answer. Change the details to match the task:\n\`\`\`\n${lesson.example}\n\`\`\`\nFor full solutions, add an AI key in **Setup** and I can write and explain the whole thing.`, 'solve');
         else C.coachSay('For full solutions to your own projects I need my big brain — add an AI key in **Setup** (it takes a minute). My built-in help still covers hints, concepts and error fixes!', 'solve');
         break;
     }
@@ -182,7 +182,7 @@ Your job is to TEACH, not to do the work. Rules:
   C.coachExplainError = async function () {
     userSay('Explain the error');
     const run = C.state.lastRun;
-    if (!run || !run.stderr) { C.coachSay('No error to explain — nice! 🎉 Run your code and if something breaks, I\'ll translate it.'); return; }
+    if (!run || !run.stderr) { C.coachSay('No error to explain — nice. Run your code and if something breaks, I\'ll translate it.'); return; }
     if (await askPip('Explain the error from my last run in plain English and how to fix it.', 'explain')) return;
     const err = C.translateError(run.stderr);
     if (err) C.coachSay(`**${err.title}**\n\n${err.why}\n\n**How to fix it:** ${err.fix}`, 'explain');
@@ -193,12 +193,12 @@ Your job is to TEACH, not to do the work. Rules:
     userSay("What should I do next?");
     const lesson = C.currentLesson();
     if (lesson && !C.state.progress.lessonsDone[lesson.id]) {
-      C.coachSay(`Finish your current lesson — **${lesson.title}**! The task: *${lesson.task}*\n\nWhen your code is ready, press **Run**, then **Check my work**.`);
+      C.coachSay(`Finish your current lesson — **${lesson.title}**. The task: *${lesson.task}*\n\nWhen your code is ready, press **Run**, then **Check my work**.`);
       return;
     }
     const next = C.nextLessonSuggestion();
-    if (next) C.coachSay(`Next up I'd try **${next.lesson.title}** in the ${next.pack.emoji} ${next.pack.name} path — it builds right on what you just did. It's waiting in the Learn tab!`);
-    else C.coachSay('You\'ve finished every lesson — amazing! 🏆 Time to **Build**: pick a template in the Build tab and make it your own. That\'s how real programmers grow.');
+    if (next) C.coachSay(`Next up I'd try **${next.lesson.title}** in the ${next.pack.name} path — it builds right on what you just did. It's waiting in the Learn tab.`);
+    else C.coachSay('You\'ve finished every lesson — amazing. Time to **Build**: pick a template in the Build tab and make it your own. That\'s how real programmers grow.');
   };
 
   // ---------- stuck detection entry ----------
@@ -207,8 +207,8 @@ Your job is to TEACH, not to do the work. Rules:
     C.setMascot('coach-mascot', 'oops', 44);
     setTimeout(() => C.setMascot('coach-mascot', 'happy', 44), 4000);
     C.coachSay(friendly
-      ? `I noticed this one's being stubborn: **${friendly.title}**. Totally normal — want a 💡 Hint, or should I 🔧 suggest a fix? The buttons below are ready.`
-      : 'That error has come back a few times — happens to every single programmer. Want me to take a look? Try 💡 Hint or 🔧 Suggest fix below.', 'pip noticed');
+      ? `I noticed this one's being stubborn: **${friendly.title}**. Totally normal — want a **Hint**, or should I **suggest a fix**? The buttons below are ready.`
+      : 'That error has come back a few times — happens to every single programmer. Want me to take a look? Try **Hint** or **Suggest fix** below.', 'pip noticed');
   };
 
   // ---------- free questions ----------
@@ -225,7 +225,7 @@ Your job is to TEACH, not to do the work. Rules:
     } else if (/error|broke|wrong|fix|stuck|help/.test(ql)) {
       C.coachExplainError();
     } else {
-      C.coachSay('Great question! My built-in brain covers the basics — try asking about **variables, loops, functions, lists, if statements, errors or debugging**.\n\nFor everything else, add an AI key in **Setup** and I get a much bigger brain. 🧠');
+      C.coachSay('Great question! My built-in brain covers the basics — try asking about **variables, loops, functions, lists, if statements, errors or debugging**.\n\nFor everything else, add an AI key in **Setup** and I get a much bigger brain.');
     }
   }
 

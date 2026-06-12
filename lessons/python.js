@@ -9,7 +9,7 @@ window.Codley.LESSON_PACKS = window.Codley.LESSON_PACKS || {};
 window.Codley.LESSON_PACKS.python = {
   id: 'python',
   name: 'Python',
-  emoji: '🐍',
+  icon: 'code',
   tagline: 'The friendliest first language',
   language: 'py',
   fileExt: '.py',

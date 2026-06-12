@@ -40,7 +40,8 @@
       const doneCount = pack.lessons.filter((l) => C.state.progress.lessonsDone[l.id]).length;
       const pct = Math.round((doneCount / pack.lessons.length) * 100);
       const card = C.el('div', { class: 'path-card' },
-        C.el('div', { class: 'path-title' }, `${pack.emoji} ${pack.name}`,
+        C.el('div', { class: 'path-title' },
+          C.el('i', { class: `codicon codicon-${pack.icon}` }), pack.name,
           C.el('span', { style: 'margin-left:auto;color:var(--faint);font-size:12px' }, `${doneCount}/${pack.lessons.length}`)),
         C.el('div', { class: 'path-progressbar' }, C.el('div', { style: `width:${pct}%` })),
         C.el('div', { class: 'path-meta' }, pack.tagline));
@@ -53,7 +54,7 @@
           class: 'lesson-item' + (done ? ' done' : '') + (locked ? ' locked' : ''),
           title: locked ? 'Finish the lesson above to unlock this one' : lesson.title
         },
-          C.el('span', { class: 'li-check' }, done ? '✓' : String(i + 1)),
+          C.el('span', { class: 'li-check' }, done ? C.el('i', { class: 'codicon codicon-check' }) : String(i + 1)),
           C.el('span', {}, lesson.title),
           C.el('span', { style: 'margin-left:auto;color:var(--faint);font-size:11px' }, `+${lesson.xp} XP`));
         item.addEventListener('click', () => { if (!locked) C.startLesson(pack, i); });
@@ -100,15 +101,16 @@
 
     const doc = C.el('div', { class: 'lesson-doc' });
     doc.append(
-      C.el('button', { class: 'mini-btn', onclick: () => { activePack = null; activeIndex = -1; C.renderLearn(); } }, '← All lessons'),
-      C.el('h3', { style: 'margin-top:10px' }, `${activePack.emoji} ${lesson.title} ${done ? '✓' : ''}`),
+      C.el('button', { class: 'mini-btn', onclick: () => { activePack = null; activeIndex = -1; C.renderLearn(); } },
+        C.el('i', { class: 'codicon codicon-arrow-left' }), 'All lessons'),
+      C.el('h3', { style: 'margin-top:10px' }, lesson.title, done ? ' ✓' : ''),
       C.el('div', { class: 'concept', html: C.mdLite(lesson.explain) }));
 
     if (concept) {
       doc.append(C.el('button', {
         class: 'side-btn', style: 'margin-bottom:12px',
         onclick: () => C.coachSay(`**${concept.name}**\n\n${concept.text}`, 'concept')
-      }, `📖 Teach me more about ${concept.name.toLowerCase()}`));
+      }, C.el('i', { class: 'codicon codicon-book' }), `Teach me more about ${concept.name.toLowerCase()}`));
     }
 
     doc.append(
@@ -118,13 +120,13 @@
         C.el('div', { class: 'lt-tag' }, 'Your turn'),
         C.el('div', { html: C.mdLite(lesson.task) })),
       C.el('div', { class: 'lesson-actions' },
-        C.el('button', { class: 'btn btn-check', onclick: () => C.checkLesson() }, '✓ Check my work'),
+        C.el('button', { class: 'btn btn-check', onclick: () => C.checkLesson() }, C.el('i', { class: 'codicon codicon-check' }), 'Check my work'),
         C.el('button', { class: 'btn btn-ghost btn-small', onclick: () => C.coachWhatNext() }, 'I\'m lost')));
 
     const nav = C.el('div', { class: 'lesson-nav' });
-    if (activeIndex > 0) nav.append(C.el('button', { class: 'mini-btn', onclick: () => C.startLesson(activePack, activeIndex - 1) }, '← Previous'));
+    if (activeIndex > 0) nav.append(C.el('button', { class: 'mini-btn', onclick: () => C.startLesson(activePack, activeIndex - 1) }, 'Previous'));
     if (done && activeIndex < activePack.lessons.length - 1) {
-      nav.append(C.el('button', { class: 'mini-btn', style: 'margin-left:auto', onclick: () => C.startLesson(activePack, activeIndex + 1) }, 'Next lesson →'));
+      nav.append(C.el('button', { class: 'mini-btn', style: 'margin-left:auto', onclick: () => C.startLesson(activePack, activeIndex + 1) }, 'Next lesson'));
     }
     doc.append(nav);
     host.append(doc);
@@ -148,7 +150,7 @@
       }
     }
     if (check.type === 'code_regex' && !new RegExp(check.pattern, 'm').test(code)) {
-      return checkFailed('Your code is close, but it doesn\'t quite match the task yet. Re-read the **Your turn** box — every part of it matters. Ask me for a 💡 Hint if you want!');
+      return checkFailed('Your code is close, but it doesn\'t quite match the task yet. Re-read the **Your turn** box — every part of it matters. Ask me for a **Hint** if you want!');
     }
 
     // 2) run-based checks
@@ -177,12 +179,12 @@
     C.setMascot('coach-mascot', 'celebrate', 44);
     setTimeout(() => C.setMascot('coach-mascot', 'happy', 44), 4500);
     C.confetti();
-    C.toast(`🎉 Lesson complete: ${lesson.title}`, first ? `+${lesson.xp} XP` : 'Already mastered — nice review!', 'green');
+    C.toast(`Lesson complete: ${lesson.title}`, first ? `+${lesson.xp} XP` : 'Already mastered — nice review!', 'green');
 
     const next = activeIndex < activePack.lessons.length - 1 ? activePack.lessons[activeIndex + 1] : null;
     C.coachSay(next
       ? `${C.cheer()} **${lesson.title}** is done. Next up: **${next.title}** — it builds right on this. Ready when you are!`
-      : `${C.cheer()} That was the LAST lesson in the ${activePack.name} path! 🏆 Head to the **Build** tab and make something of your own — you're ready.`);
+      : `${C.cheer()} That was the last lesson in the ${activePack.name} path. Head to the **Build** tab and make something of your own — you're ready.`);
     C.renderLearn();
   };
 

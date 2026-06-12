@@ -17,7 +17,6 @@
     if (window.codley.app.isE2E) { await runE2E(); return; }
 
     document.getElementById('app').classList.remove('hidden');
-    C.setMascot(document.querySelector('.empty-mascot'), 'happy', 90);
     document.getElementById('xp-count').textContent = C.state.progress.xp;
 
     if (firstLaunch) {
@@ -26,7 +25,7 @@
       // drop the learner straight into lesson 1 of their chosen path
       const pack = C.LESSON_PACKS[C.state.profile.learnPath] || C.LESSON_PACKS.python;
       await C.startLesson(pack, 0);
-      C.coachSay(`Your first lesson is open, ${C.state.profile.name}! Read the left panel top to bottom, edit the code in the middle, then press the big **Run** button. When it works, hit **✓ Check my work**. I'm right here the whole time. 🦉`);
+      C.coachSay(`Your first lesson is open, ${C.state.profile.name}! Read the left panel top to bottom, edit the code in the middle, then press the big **Run** button. When it works, hit **✓ Check my work**. I'm right here the whole time.`);
     } else {
       C.bootCoach();
       C.switchView('learn');
@@ -40,7 +39,7 @@
   } catch (err) {
     console.error('Boot failed:', err);
     document.body.insertAdjacentHTML('beforeend',
-      `<div style="position:fixed;inset:0;background:#16120f;color:#ff8f7d;display:flex;align-items:center;justify-content:center;font-family:sans-serif;z-index:999">
+      `<div style="position:fixed;inset:0;background:#1f1f1f;color:#f14c4c;display:flex;align-items:center;justify-content:center;font-family:sans-serif;z-index:999">
         Codley failed to start: ${String(err && err.message || err)}</div>`);
     if (window.codley?.app?.isE2E) window.codley.app.e2eDone(false, 'boot failed: ' + String(err && err.message || err));
   }
@@ -78,6 +77,11 @@
       pass = ok('error run fails and is translated', run.code !== 0 && friendly && friendly.title.includes('mystery_name')) && pass;
 
       pass = ok('monaco editor is live', !!C.currentCode().includes('mystery_name')) && pass;
+
+      for (const sel of ['.side', '.coach', '.tabs', '.rail', '.topbar', 'body']) {
+        const el = document.querySelector(sel);
+        logs.push(`  style ${sel}: bg=${getComputedStyle(el).backgroundColor} color=${getComputedStyle(el).color}`);
+      }
       pass = ok('lesson packs loaded', Object.keys(C.LESSON_PACKS).length >= 3) && pass;
       const checkRegex = C.LESSON_PACKS.python.lessons.every((l) => !l.check.pattern || new RegExp(l.check.pattern));
       pass = ok('lesson check patterns compile', checkRegex) && pass;

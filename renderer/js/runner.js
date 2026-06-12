@@ -21,7 +21,7 @@
     document.getElementById('btn-console-collapse').addEventListener('click', (e) => {
       const c = document.getElementById('console');
       c.classList.toggle('collapsed');
-      e.target.textContent = c.classList.contains('collapsed') ? '▴' : '▾';
+      document.getElementById('btn-console-collapse').innerHTML = `<i class="codicon codicon-${c.classList.contains('collapsed') ? 'chevron-up' : 'chevron-down'}"></i>`;
     });
     document.querySelectorAll('.ctab').forEach((t) => t.addEventListener('click', () => {
       document.querySelectorAll('.ctab').forEach((x) => x.classList.remove('active'));
@@ -60,7 +60,7 @@
     stopBtn.classList.remove('hidden');
     runStatus.textContent = 'running…';
     runStatus.className = 'run-status';
-    appendMeta(`▶ Running ${file}`);
+    appendMeta(`Running ${file}…`);
 
     const stdin = document.getElementById('stdin-box').value;
     const result = await window.codley.run.file(file, stdin);
@@ -77,7 +77,7 @@
     if (result.preview) {
       runStatus.textContent = 'preview opened';
       runStatus.classList.add('ok');
-      appendMeta('Opened your page in the preview window ✨ Edit your code and press Run again to refresh it.', 'ok');
+      appendMeta('Opened your page in the preview window. Edit your code and press Run again to refresh it.', 'ok');
     } else if (result.error) {
       runStatus.textContent = 'couldn\'t run';
       runStatus.classList.add('bad');
@@ -98,9 +98,9 @@
       runStatus.textContent = `done in ${(result.durationMs / 1000).toFixed(1)}s ✓`;
       runStatus.classList.add('ok');
       if (!lastStdout.trim()) {
-        appendMeta('The program finished but printed nothing. Add a print to see something here!');
+        appendMeta('The program finished but printed nothing. Add a print to see something here.');
       } else {
-        appendMeta('Program finished happily ✓', 'ok');
+        appendMeta('Program finished ✓', 'ok');
       }
       handleSuccess();
     }
@@ -114,7 +114,7 @@
     if (C.state.failStreak > 0) {
       C.state.progress.errorsFixed += 1;
       C.grantAward('error-fixed');
-      C.coachSay(`${C.cheer()} You fixed it — that's real debugging. 🐛→✨`);
+      C.coachSay(`${C.cheer()} You fixed it — that's real debugging.`);
     }
     C.state.failStreak = 0;
     C.state.lastErrorSig = null;
@@ -146,8 +146,8 @@
   function showFriendly(f) {
     const card = C.el('div', { class: 'friendly-error' },
       C.el('div', { html: `<b>${C.esc(f.title)}</b>` }),
-      C.el('div', { class: 'fe-fix', html: '🤔 ' + C.mdLite(f.why) }),
-      C.el('div', { class: 'fe-fix', html: '🔧 ' + C.mdLite(f.fix) }),
+      C.el('div', { class: 'fe-fix', html: '<span class="fe-k">Why:</span> ' + C.mdLite(f.why) }),
+      C.el('div', { class: 'fe-fix', html: '<span class="fe-k">Fix:</span> ' + C.mdLite(f.fix) }),
       C.el('button', { class: 'fe-btn', onclick: () => C.coachExplainError() }, 'Ask Pip to explain more'));
     consoleOut.append(card);
     consoleOut.scrollTop = consoleOut.scrollHeight;

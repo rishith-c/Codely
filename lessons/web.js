@@ -6,7 +6,7 @@ window.Codley.LESSON_PACKS = window.Codley.LESSON_PACKS || {};
 window.Codley.LESSON_PACKS.web = {
   id: 'web',
   name: 'Websites',
-  emoji: '🌐',
+  icon: 'globe',
   tagline: 'Build pages you can see',
   language: 'web',
   fileExt: '.html',

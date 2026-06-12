@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; worker-src 'self' blob:" />
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src 'self'; worker-src 'self' blob:" />
   <title>Codley</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../node_modules/@vscode/codicons/dist/codicon.css" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="../node_modules/monaco-editor/min/vs/editor/editor.main.css" />
 </head>
@@ -15,10 +13,9 @@
   <!-- ======== Onboarding overlay ======== -->
   <div id="onboarding" class="onboarding hidden">
     <div class="ob-card">
-      <div class="ob-mascot" id="ob-mascot"></div>
+      <div class="ob-mascot" id="ob-mascot"><i class="codicon codicon-mortar-board"></i></div>
       <div id="ob-steps"></div>
     </div>
-    <div class="ob-glow"></div>
   </div>
 
   <!-- ======== App shell ======== -->
@@ -26,32 +23,37 @@
 
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark"></span>
+        <span class="brand-mark"><i class="codicon codicon-mortar-board"></i></span>
         <span class="brand-name">Codley</span>
         <span class="crumb" id="crumb"></span>
       </div>
       <div class="top-actions">
         <button id="btn-run" class="btn btn-run" title="Run the current file (Cmd+Enter)">
-          <svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M4 2l9 6-9 6z"/></svg>
-          Run
+          <i class="codicon codicon-play"></i> Run
         </button>
-        <button id="btn-stop" class="btn btn-ghost hidden" title="Stop the running program">■ Stop</button>
+        <button id="btn-stop" class="btn btn-ghost hidden" title="Stop the running program">
+          <i class="codicon codicon-debug-stop"></i> Stop
+        </button>
       </div>
       <div class="top-right">
-        <div class="xp-chip" id="xp-chip" title="Your learning progress">⭐ <span id="xp-count">0</span> XP</div>
-        <button class="icon-btn" id="btn-coach-toggle" title="Show or hide Pip, your coach">🦉</button>
+        <div class="xp-chip" id="xp-chip" title="Your learning progress">
+          <i class="codicon codicon-star-full"></i> <span id="xp-count">0</span> XP
+        </div>
+        <button class="icon-btn" id="btn-coach-toggle" title="Show or hide Pip, your coach">
+          <i class="codicon codicon-comment-discussion"></i>
+        </button>
       </div>
     </header>
 
     <div class="shell">
-      <!-- Activity rail -->
+      <!-- Activity bar -->
       <nav class="rail">
-        <button class="rail-btn active" data-view="learn"  title="Lessons"><span class="rail-ic">🎓</span><span>Learn</span></button>
-        <button class="rail-btn" data-view="files"  title="Your files"><span class="rail-ic">📁</span><span>Files</span></button>
-        <button class="rail-btn" data-view="build"  title="Start a project"><span class="rail-ic">🛠️</span><span>Build</span></button>
-        <button class="rail-btn" data-view="awards" title="Achievements"><span class="rail-ic">🏆</span><span>Awards</span></button>
+        <button class="rail-btn active" data-view="learn" title="Lessons"><i class="codicon codicon-mortar-board"></i><span>Learn</span></button>
+        <button class="rail-btn" data-view="files" title="Your files"><i class="codicon codicon-files"></i><span>Files</span></button>
+        <button class="rail-btn" data-view="build" title="Start a project"><i class="codicon codicon-rocket"></i><span>Build</span></button>
+        <button class="rail-btn" data-view="awards" title="Achievements"><i class="codicon codicon-star-full"></i><span>Awards</span></button>
         <div class="rail-spacer"></div>
-        <button class="rail-btn" data-view="settings" title="Settings"><span class="rail-ic">⚙️</span><span>Setup</span></button>
+        <button class="rail-btn" data-view="settings" title="Settings"><i class="codicon codicon-settings-gear"></i><span>Setup</span></button>
       </nav>
 
       <!-- Contextual side panel -->
@@ -69,7 +71,7 @@
         <div class="symbolbar" id="symbolbar"></div>
         <div class="editor-host" id="editor-host">
           <div class="editor-empty" id="editor-empty">
-            <div class="empty-mascot"></div>
+            <div class="empty-mascot"><i class="codicon codicon-file-code"></i></div>
             <h2>Ready when you are</h2>
             <p>Pick a lesson on the left, or open one of your files.<br/>Everything here is safe to try — you can't break anything.</p>
           </div>
@@ -85,8 +87,8 @@
             </div>
             <div class="console-actions">
               <span class="run-status" id="run-status"></span>
-              <button class="mini-btn" id="btn-clear-console" title="Clear the output">Clear</button>
-              <button class="mini-btn" id="btn-console-collapse" title="Hide the output panel">▾</button>
+              <button class="mini-btn" id="btn-clear-console" title="Clear the output"><i class="codicon codicon-clear-all"></i> Clear</button>
+              <button class="mini-btn" id="btn-console-collapse" title="Hide the output panel"><i class="codicon codicon-chevron-down"></i></button>
             </div>
           </div>
           <div class="console-body" id="console-output"><div class="console-hint">Press <b>Run</b> and your program's output shows up here.</div></div>
@@ -100,7 +102,7 @@
       <!-- Coach panel -->
       <aside class="coach" id="coach-panel">
         <div class="coach-head">
-          <div class="coach-mascot" id="coach-mascot"></div>
+          <div class="coach-mascot" id="coach-mascot"><i class="codicon codicon-sparkle"></i></div>
           <div>
             <div class="coach-name">Pip</div>
             <div class="coach-sub" id="coach-mood-text">your coding coach</div>
@@ -110,11 +112,11 @@
         <div class="coach-help-levels" id="help-levels">
           <div class="hl-label">How much help do you want?</div>
           <div class="hl-row">
-            <button class="hl-btn" data-level="hint">💡 Hint</button>
-            <button class="hl-btn" data-level="concept">📖 Teach me</button>
-            <button class="hl-btn" data-level="example">🧪 Example</button>
-            <button class="hl-btn" data-level="fix">🔧 Suggest fix</button>
-            <button class="hl-btn" data-level="solve">✨ Solve it</button>
+            <button class="hl-btn" data-level="hint">Hint</button>
+            <button class="hl-btn" data-level="concept">Teach me</button>
+            <button class="hl-btn" data-level="example">Example</button>
+            <button class="hl-btn" data-level="fix">Suggest fix</button>
+            <button class="hl-btn" data-level="solve">Solve it</button>
           </div>
         </div>
         <div class="coach-quick">
@@ -124,7 +126,7 @@
         </div>
         <form class="coach-ask" id="coach-form">
           <input id="coach-input" type="text" placeholder="Ask Pip anything…" autocomplete="off" />
-          <button type="submit" class="btn btn-small">Ask</button>
+          <button type="submit" class="btn btn-small btn-primary">Ask</button>
         </form>
       </aside>
     </div>
