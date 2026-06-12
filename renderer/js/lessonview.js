@@ -122,13 +122,12 @@
 
       pack.lessons.forEach((lesson, i) => {
         const isDone = !!done[lesson.id];
-        const locked = !isDone && i > 0 && !done[pack.lessons[i - 1].id];
         const isActive = activePack === pack && activeIndex === i;
         const item = C.el('button', {
-          class: 'curr-item' + (isDone ? ' done' : '') + (locked ? ' locked' : '') + (isActive ? ' active' : ''),
-          title: locked ? 'Finish the lesson above to unlock this one' : lesson.title
+          class: 'curr-item' + (isDone ? ' done' : '') + (isActive ? ' active' : ''),
+          title: lesson.title
         }, lesson.title);
-        if (!locked) item.addEventListener('click', () => C.startLesson(pack, i));
+        item.addEventListener('click', () => C.startLesson(pack, i));
         items.append(item);
       });
 
@@ -229,11 +228,20 @@
         C.el('button', { class: 'btn btn-ghost btn-small', onclick: () => C.coachWhatNext() }, 'I\'m lost')));
 
     const nav = C.el('div', { class: 'lesson-nav' });
-    if (index > 0) nav.append(C.el('button', { class: 'mini-btn', onclick: () => C.startLesson(pack, index - 1) }, 'Previous'));
-    if (done && index < pack.lessons.length - 1) {
-      nav.append(C.el('button', { class: 'mini-btn', style: 'margin-left:auto', onclick: () => C.startLesson(pack, index + 1) }, 'Next lesson'));
+    if (index > 0) {
+      nav.append(C.el('button', { class: 'btn btn-nav', onclick: () => C.startLesson(pack, index - 1) },
+        C.el('i', { class: 'codicon codicon-arrow-left' }), 'Previous'));
+    }
+    if (index < pack.lessons.length - 1) {
+      nav.append(C.el('button', { class: 'btn btn-nav next', onclick: () => C.startLesson(pack, index + 1) },
+        `Next: ${pack.lessons[index + 1].title}`, C.el('i', { class: 'codicon codicon-arrow-right' })));
+    } else {
+      nav.append(C.el('button', { class: 'btn btn-nav next', onclick: () => C.openPractice(pack) },
+        'Practice problems', C.el('i', { class: 'codicon codicon-arrow-right' })));
     }
     r.append(nav);
+
+    C.renderCoachInto(r);
   }
 
   // ============================================================
@@ -287,6 +295,7 @@
           C.el('th', {}, 'Done'), C.el('th', {}, 'Problem'), C.el('th', {}, 'Difficulty'), C.el('th', {}, 'What you\'ll build'))),
         C.el('tbody', {}, ...rows)));
 
+    C.renderCoachInto(r);
     showReader();
     C.renderLearn();
   };

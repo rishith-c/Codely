@@ -114,6 +114,68 @@
     C.toast('File created', 'Write some code and press Run — Pip is right there if you get stuck.');
   };
 
+
+  // ---------- browser-style "+" new file picker with language logos ----------
+
+  const LANG_LOGOS = {
+    py: { name: 'Python', ext: '.py', svg: `<svg viewBox="0 0 48 48" width="30" height="30"><path fill="#4B8BBE" d="M23.6 4c-5 0-8.4 2.2-8.4 6v4.4h9v1.8H10.4C6.4 16.2 4 19.6 4 24s2.4 7.8 6.4 7.8h3.4v-5.2c0-4 3.3-7 7.4-7h9.2c3.3 0 6-2.7 6-6V10c0-3.8-3.5-6-8.4-6h-4.4zm-3.2 3.4a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/><path fill="#FFD43B" d="M24.4 44c5 0 8.4-2.2 8.4-6v-4.4h-9v-1.8h13.8c4 0 6.4-3.4 6.4-7.8s-2.4-7.8-6.4-7.8h-3.4v5.2c0 4-3.3 7-7.4 7h-9.2c-3.3 0-6 2.7-6 6V38c0 3.8 3.5 6 8.4 6h4.4zm3.2-3.4a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z"/></svg>` },
+    js: { name: 'JavaScript', ext: '.js', svg: `<svg viewBox="0 0 48 48" width="30" height="30"><rect width="48" height="48" rx="6" fill="#F7DF1E"/><text x="24" y="34" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="22" fill="#000">JS</text></svg>` },
+    html: { name: 'HTML', ext: '.html', svg: `<svg viewBox="0 0 48 48" width="30" height="30"><path fill="#E44D26" d="M7 4l3.1 35L24 44l13.9-5L41 4H7z"/><path fill="#F16529" d="M24 7.5V40.6l11.2-4L37.9 7.5H24z"/><path fill="#fff" d="M24 19.5h-7.2l-.4-4.4H24v-4.3H11.6l1.2 13h11.2v-4.3zm0 11.2l-5.9-1.6-.4-4.2h-4.3l.7 8.2 9.9 2.8v-5.2z"/><path fill="#EBEBEB" d="M24 19.5v4.3h6.7l-.6 7-6.1 1.7v4.5l9.9-2.8 1.5-16.2.2-2.8H24v4.3z"/></svg>` },
+    css: { name: 'CSS', ext: '.css', svg: `<svg viewBox="0 0 48 48" width="30" height="30"><path fill="#1572B6" d="M7 4l3.1 35L24 44l13.9-5L41 4H7z"/><path fill="#33A9DC" d="M24 7.5V40.6l11.2-4L37.9 7.5H24z"/><path fill="#fff" d="M24 15h-9l.4 4.4H24v4.2h-8.2l.4 4.3H24v4.4l-5.9-1.6-.3-3.5h-4.3l.6 7.4 9.9 2.8V15z"/><path fill="#EBEBEB" d="M24 15v4.4h8.6l-.3 4.2H24v4.3h7.9l-.7 6.6-7.2 2v4.4l9.9-2.8 1.8-19.7.2-3.4H24z"/></svg>` },
+    txt: { name: 'Plain text', ext: '.txt', svg: `<svg viewBox="0 0 48 48" width="30" height="30"><rect x="8" y="4" width="32" height="40" rx="4" fill="#2a2a2c" stroke="#555" stroke-width="2"/><path d="M14 14h20M14 21h20M14 28h14" stroke="#9d9d9d" stroke-width="2.6" stroke-linecap="round"/></svg>` }
+  };
+
+  C.newFilePicker = function () {
+    return new Promise((resolve) => {
+      let chosen = 'py';
+      const input = C.el('input', { type: 'text', placeholder: 'my-program', spellcheck: 'false' });
+      const extLabel = C.el('span', { class: 'np-ext' }, LANG_LOGOS.py.ext);
+
+      const grid = C.el('div', { class: 'lang-grid' }, ...Object.entries(LANG_LOGOS).map(([key, l]) => {
+        const opt = C.el('button', { class: 'lang-opt' + (key === chosen ? ' active' : ''), html: l.svg + `<span>${l.name}</span>` });
+        opt.addEventListener('click', () => {
+          chosen = key;
+          grid.querySelectorAll('.lang-opt').forEach((o) => o.classList.remove('active'));
+          opt.classList.add('active');
+          extLabel.textContent = l.ext;
+          input.focus();
+        });
+        return opt;
+      }));
+
+      const close = (v) => { back.remove(); resolve(v); };
+      const create = async () => {
+        const base = (input.value.trim() || 'untitled').replace(/[^\w./-]/g, '-').replace(/\.(py|js|html|css|txt)$/i, '');
+        const file = base + LANG_LOGOS[chosen].ext;
+        if (await window.codley.fs.exists(file)) { C.toast('That file already exists', 'Pick a different name.'); return; }
+        const starters = {
+          py: '# ' + base + '.py — write Python and press Run\n\n',
+          js: '// ' + base + '.js — write JavaScript and press Run\n\n',
+          html: '<!DOCTYPE html>\n<html>\n<body>\n  <h1>' + base + '</h1>\n</body>\n</html>\n',
+          css: '/* ' + base + '.css */\n\n',
+          txt: ''
+        };
+        await window.codley.fs.write(file, starters[chosen]);
+        await C.refreshExplorer();
+        await C.openFile(file);
+        close(file);
+      };
+
+      const back = C.el('div', { class: 'modal-back', onclick: (e) => { if (e.target === back) close(null); } },
+        C.el('div', { class: 'modal' },
+          C.el('h3', {}, 'New file'),
+          C.el('p', {}, 'Pick a language, give it a name.'),
+          grid,
+          C.el('div', { class: 'np-row' }, input, extLabel),
+          C.el('div', { class: 'modal-row' },
+            C.el('button', { class: 'btn btn-ghost btn-small', onclick: () => close(null) }, 'Cancel'),
+            C.el('button', { class: 'btn btn-check btn-small', onclick: create }, 'Create'))));
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') create(); if (e.key === 'Escape') close(null); });
+      document.body.append(back);
+      setTimeout(() => input.focus(), 40);
+    });
+  };
+
   async function newFolderFlow() {
     const name = await C.modalPrompt({
       title: 'New folder',

@@ -163,6 +163,12 @@
       tab.addEventListener('click', () => C.openFile(p));
       host.append(tab);
     }
+    const add = C.el('button', { class: 'tab tab-add', title: 'New file' },
+      C.el('i', { class: 'codicon codicon-add' }));
+    add.addEventListener('click', () => C.newFilePicker());
+    host.append(add);
   }
+
+  C.renderTabs = renderTabs;
 
 })(window.Codley);

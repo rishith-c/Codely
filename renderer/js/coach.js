@@ -1,47 +1,48 @@
 'use strict';
 
-// Pip, the coach: chat feed, progressive help levels (hint → concept →
-// example → fix → solve), quick actions, stuck detection. Uses the
-// Anthropic API when a key is configured; otherwise falls back to the
-// built-in offline tutor so Codley is helpful out of the box.
+// Pip — built directly INTO the lesson reader (studydsa-style), not a
+// separate panel. Every lesson/practice page ends with the coach card:
+// help levels, explain buttons, ask box, conversation inline.
+// Real abilities: sees the code + last error, and can load fixes into
+// the editor when the AI suggests one.
 
 (function (C) {
 
-  let feed;
-  let open = false;
+  let feed = null;                 // the currently mounted feed element
+  const transcript = [];           // persists across lesson renders
 
   C.bootCoach = function () {
-    const fab = C.el('button', { class: 'coach-fab', id: 'coach-fab', title: 'Pip — your coding coach' },
-      C.el('i', { class: 'codicon codicon-sparkle' }));
-    fab.addEventListener('click', toggleCoach);
+    const name = C.state.profile?.name;
+    C.coachSay(`Hi${name ? ' ' + name : ''}, I'm **Pip**. I live at the bottom of every lesson — ask me anything, or use the help buttons. There are no silly questions here.`);
+  };
 
-    const win = C.el('div', { class: 'coach-window hidden', id: 'coach-window' },
-      C.el('div', { class: 'coach-head' },
+  // ---------------- the inline coach card ----------------
+
+  C.renderCoachInto = function (container) {
+    const feedEl = C.el('div', { class: 'coach-feed', id: 'coach-feed' });
+
+    const card = C.el('div', { class: 'coach-card' },
+      C.el('div', { class: 'coach-card-head' },
         C.el('span', { class: 'coach-mascot', id: 'coach-mascot' }, C.el('i', { class: 'codicon codicon-sparkle' })),
         C.el('div', {},
-          C.el('div', { class: 'coach-name' }, 'Pip'),
-          C.el('div', { class: 'coach-sub', id: 'coach-mood-text' }, 'your coding coach')),
-        C.el('button', { class: 'ch-close', title: 'Close', onclick: toggleCoach }, C.el('i', { class: 'codicon codicon-close' }))),
-      C.el('div', { class: 'coach-feed', id: 'coach-feed' }),
-      C.el('div', { class: 'coach-help-levels' },
+          C.el('div', { class: 'coach-name' }, 'Ask Pip'),
+          C.el('div', { class: 'coach-sub', id: 'coach-mood-text' }, 'your coach — sees your code, your output and this lesson'))),
+      feedEl,
+      C.el('div', { class: 'coach-tools' },
         C.el('div', { class: 'hl-label' }, 'How much help do you want?'),
         C.el('div', { class: 'hl-row' },
           ...[['hint', 'Hint'], ['concept', 'Teach me'], ['example', 'Example'], ['fix', 'Suggest fix'], ['solve', 'Solve it']]
             .map(([lvl, label]) => C.el('button', { class: 'hl-btn', onclick: () => helpAtLevel(lvl) }, label))),
         C.el('div', { class: 'hl-row' },
           C.el('button', { class: 'hl-btn', onclick: () => C.coachExplainCode() }, 'Explain my code'),
-          C.el('button', { class: 'hl-btn', onclick: () => C.coachExplainError() }, 'Explain the error'),
-          C.el('button', { class: 'hl-btn', onclick: () => C.coachWhatNext() }, 'What\'s next?'))),
+          C.el('button', { class: 'hl-btn', onclick: () => C.coachExplainError() }, 'Explain the error'))),
       C.el('form', { class: 'coach-ask', id: 'coach-form' },
         C.el('input', { id: 'coach-input', type: 'text', placeholder: 'Ask Pip anything…', autocomplete: 'off' }),
         C.el('button', { type: 'submit', class: 'btn btn-check btn-small' }, 'Ask')));
 
-    document.body.append(fab, win);
-    feed = document.getElementById('coach-feed');
-
-    document.getElementById('coach-form').addEventListener('submit', (e) => {
+    card.querySelector('#coach-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const box = document.getElementById('coach-input');
+      const box = card.querySelector('#coach-input');
       const q = box.value.trim();
       if (!q) return;
       box.value = '';
@@ -50,64 +51,60 @@
       answer(q);
     });
 
-    const name = C.state.profile?.name;
-    C.coachSay(`Hi${name ? ' ' + name : ''}, I'm **Pip** — your coach. I can explain any code or error, nudge you when you're stuck, and teach concepts as you meet them.\n\nThere are no silly questions here.`);
+    container.append(card);
+    feed = feedEl;
+    // replay the conversation so it follows the learner between lessons
+    for (const m of transcript.slice(-12)) appendMsg(m, false);
+    feedEl.scrollTop = feedEl.scrollHeight;
   };
 
-  function toggleCoach() {
-    open = !open;
-    document.getElementById('coach-window').classList.toggle('hidden', !open);
-    const fab = document.getElementById('coach-fab');
-    if (open) {
-      fab.querySelector('.fab-badge')?.remove();
-      document.getElementById('coach-input').focus();
-      feed.scrollTop = feed.scrollHeight;
-    }
+  C.coachOpen = function () {
+    const card = document.querySelector('.coach-card');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  };
+
+  // ---------------- feed ----------------
+
+  function appendMsg(m, scroll = true) {
+    if (!feed || !feed.isConnected) return null;
+    const node = C.el('div', { class: 'msg ' + m.who });
+    if (m.tag) node.append(C.el('span', { class: 'msg-tag' }, m.tag));
+    node.insertAdjacentHTML('beforeend', m.html);
+    feed.append(node);
+    if (scroll) feed.scrollTop = feed.scrollHeight;
+    return node;
   }
 
-  C.coachOpen = function () { if (!open) toggleCoach(); };
-
-  // ---------- feed ----------
-
   C.coachSay = function (text, tag) {
-    if (!feed) return null;
-    const m = C.el('div', { class: 'msg pip' });
-    if (tag) m.append(C.el('span', { class: 'msg-tag' }, tag));
-    m.insertAdjacentHTML('beforeend', C.mdLite(text));
-    feed.append(m);
-    feed.scrollTop = feed.scrollHeight;
-    if (!open) {
-      const fab = document.getElementById('coach-fab');
-      if (fab && !fab.querySelector('.fab-badge')) fab.append(C.el('span', { class: 'fab-badge' }));
-    }
-    return m;
+    const m = { who: 'pip', html: C.mdLite(text), tag };
+    transcript.push(m);
+    return appendMsg(m);
   };
 
   function userSay(text) {
-    feed.append(C.el('div', { class: 'msg user' }, text));
-    feed.scrollTop = feed.scrollHeight;
+    const m = { who: 'user', html: C.esc(text) };
+    transcript.push(m);
+    appendMsg(m);
   }
 
   function thinking() {
-    C.setMascot('coach-mascot', 'thinking', 44);
-    document.getElementById('coach-mood-text').textContent = 'thinking…';
-    const m = C.el('div', { class: 'msg pip thinking' }, 'Pip is thinking…');
-    feed.append(m);
-    feed.scrollTop = feed.scrollHeight;
+    const mood = document.getElementById('coach-mood-text');
+    if (mood) mood.textContent = 'thinking…';
+    const node = appendMsg({ who: 'pip thinking', html: 'Pip is thinking…' });
     return () => {
-      m.remove();
-      C.setMascot('coach-mascot', 'happy', 44);
-      document.getElementById('coach-mood-text').textContent = 'your coding coach';
+      node?.remove();
+      const mood2 = document.getElementById('coach-mood-text');
+      if (mood2) mood2.textContent = 'your coach — sees your code, your output and this lesson';
     };
   }
 
-  // ---------- context for the AI ----------
+  // ---------------- context for the AI ----------------
 
   function buildContext() {
     const lesson = C.currentLesson();
     const run = C.state.lastRun;
     const parts = [];
-    if (C.state.profile) parts.push(`Learner: ${C.state.profile.name || 'anonymous'}, chose to learn ${C.state.profile.learnPath || 'unknown'}, wants to build: ${C.state.profile.buildGoal || 'unknown'}. Total XP: ${C.state.progress.xp}.`);
+    if (C.state.profile) parts.push(`Learner: ${C.state.profile.name || 'anonymous'}, learning ${C.state.profile.learnPath || 'unknown'}. XP: ${C.state.progress.xp}.`);
     if (lesson) parts.push(`Current lesson: "${lesson.title}" — task: ${lesson.task}`);
     if (C.state.openFile) parts.push(`Open file ${C.state.openFile}:\n\`\`\`\n${C.currentCode().slice(0, 4000)}\n\`\`\``);
     const sel = C.selectedCode();
@@ -119,7 +116,7 @@
     return parts.join('\n\n');
   }
 
-  const SYSTEM_PROMPT = `You are Pip, the friendly coach inside Codley, a beginner-first coding IDE.
+  const SYSTEM_PROMPT = `You are Pip, the coach built into Codley, a beginner-first coding IDE.
 Your job is to TEACH, not to do the work. Rules:
 - Plain English, zero jargon (or explain any term in one clause). Assume a smart 12-year-old.
 - Be brief: 2-6 short sentences, or a tiny code block when needed. Never lecture.
@@ -129,8 +126,8 @@ Your job is to TEACH, not to do the work. Rules:
   * concept: explain the underlying idea with a tiny generic example, not their solution.
   * example: show a small SIMILAR example, not their exact answer.
   * fix: point at the exact problem line and show the minimal correction.
-  * solve: give the full working solution, then explain it line by line in one breath each.
-- For "explain" requests: walk through what the code/error means simply.
+  * solve: give the full working solution, then explain it line by line briefly.
+- When you include a complete corrected/solution code block, put it in a fenced block — the IDE shows a "Load into editor" button under it.
 - Use markdown: **bold**, \`code\`, fenced blocks.`;
 
   async function askPip(userText, levelTag) {
@@ -141,22 +138,38 @@ Your job is to TEACH, not to do the work. Rules:
       maxTokens: 700
     });
     done();
-    if (res.ok) { C.coachSay(res.text, levelTag); return true; }
+    if (res.ok) {
+      const node = C.coachSay(res.text, levelTag);
+      attachLoadButtons(node, res.text);
+      return true;
+    }
     if (res.reason === 'no-key') return false;
-    C.coachSay(`I couldn't reach my big brain (${res.reason === 'network' ? 'no internet?' : 'API trouble'}). I'll use my built-in knowledge instead!`);
+    C.coachSay(`I couldn't reach my big brain (${res.reason === 'network' ? 'no internet?' : 'API trouble'}). Using my built-in knowledge instead.`);
     return false;
   }
 
-  // ---------- progressive help levels ----------
+  // real ability: any full code block Pip writes can be loaded into the editor
+  function attachLoadButtons(node, rawText) {
+    if (!node) return;
+    const blocks = [...rawText.matchAll(/```\w*\n([\s\S]*?)```/g)].map((m) => m[1]);
+    if (!blocks.length) return;
+    node.querySelectorAll('pre').forEach((pre, i) => {
+      if (blocks[i] && blocks[i].trim().split('\n').length >= 2) {
+        pre.after(C.el('button', {
+          class: 'hl-btn', style: 'margin:4px 0 6px',
+          onclick: () => { C.setCurrentCode(blocks[i].trimEnd() + '\n'); C.toast('Loaded into the editor', 'Press Run to try it.'); }
+        }, 'Load into editor'));
+      }
+    });
+  }
+
+  // ---------------- progressive help ----------------
 
   async function helpAtLevel(level) {
     const labels = { hint: 'hint', concept: 'concept', example: 'example', fix: 'suggest fix', solve: 'solve' };
-    C.coachOpen();
     userSay(`Help me (${labels[level] || level})`);
-
     if (await askPip(`Please help me with the current task/code at help level "${level}".`, level)) return;
 
-    // ----- offline fallback -----
     const lesson = C.currentLesson();
     const err = C.state.lastRun?.stderr ? C.translateError(C.state.lastRun.stderr) : null;
 
@@ -164,54 +177,52 @@ Your job is to TEACH, not to do the work. Rules:
       case 'hint':
         if (err) C.coachSay(`Look at this first: **${err.title}**. Check the line number in the red message — the answer is usually right there.`, 'hint');
         else if (lesson) C.coachSay(`Re-read the task: *${lesson.task}*\n\nNow look at your code — which part of the task isn't in there yet?`, 'hint');
-        else C.coachSay('Run your code first, then I can give sharper hints. Or open a lesson and I\'ll guide you through it!', 'hint');
+        else C.coachSay('Run your code first, then I can give sharper hints.', 'hint');
         break;
       case 'concept': {
-        const key = lesson?.concept;
-        const c = (key && C.CONCEPTS[key]) || (err && C.CONCEPTS.errors) || C.CONCEPTS.debugging;
+        const c = (lesson?.concept && C.CONCEPTS[lesson.concept]) || (err && C.CONCEPTS.errors) || C.CONCEPTS.debugging;
         C.coachSay(`**${c.name}**\n\n${c.text}`, 'concept');
         break;
       }
       case 'example':
-        if (lesson) C.coachSay(`Here's a small example in the same spirit (don't copy it — borrow the *shape* of it):\n\`\`\`\n${lesson.example}\n\`\`\``, 'example');
-        else C.coachSay('Open a lesson and I\'ll show you an example for it! For free-form projects, my examples work best with an AI key (add one in Setup).', 'example');
+        if (lesson) C.coachSay(`Here's a small example in the same spirit (borrow the *shape*, not the words):\n\`\`\`\n${lesson.example}\n\`\`\``, 'example');
+        else C.coachSay('Open a lesson and I\'ll show an example for it. For your own projects, add an AI key in Setup and I can write custom examples.', 'example');
         break;
       case 'fix':
         if (err) C.coachSay(`**${err.title}**\n\n${err.why}\n\n**Try this:** ${err.fix}`, 'fix');
-        else if (lesson) C.coachSay(`No error right now! Compare your output with the task: *${lesson.task}*. If the checker said no, your output probably doesn't match exactly — capitals and spaces count.`, 'fix');
-        else C.coachSay('Nothing looks broken right now. Run your code and if it errors, press me again!', 'fix');
+        else if (lesson) C.coachSay(`Nothing's broken right now. Compare your output with the task: *${lesson.task}* — capitals and spaces count.`, 'fix');
+        else C.coachSay('Nothing looks broken. Run your code, and if it errors I\'ll point at the fix.', 'fix');
         break;
       case 'solve':
-        if (lesson) C.coachSay(`I won't rob you of the win — but here's the example again, which is 90% of the answer. Change the details to match the task:\n\`\`\`\n${lesson.example}\n\`\`\`\nFor full solutions, add an AI key in **Setup** and I can write and explain the whole thing.`, 'solve');
-        else C.coachSay('For full solutions to your own projects I need my big brain — add an AI key in **Setup** (it takes a minute). My built-in help still covers hints, concepts and error fixes!', 'solve');
+        if (lesson) C.coachSay(`I won't rob you of the win — but the example is 90% of the answer. Change its details to match the task:\n\`\`\`\n${lesson.example}\n\`\`\`\nFor complete custom solutions, add an AI key in **Setup**.`, 'solve');
+        else C.coachSay('For full solutions I need my big brain — add an AI key in **Setup**. My built-in help covers hints, concepts and error fixes.', 'solve');
         break;
     }
   }
 
-  // ---------- quick actions ----------
+  // ---------------- quick actions ----------------
 
   C.coachExplainCode = async function () {
     C.coachOpen();
     const sel = C.selectedCode();
-    userSay(sel ? 'Explain the selected code' : 'Explain this code');
-    if (!C.state.openFile) { C.coachSay('Open a file first and I\'ll happily explain it!'); return; }
+    userSay(sel ? 'Explain the selected code' : 'Explain my code');
+    if (!C.state.openFile) { C.coachSay('Open a file first and I\'ll explain it.'); return; }
     if (await askPip(sel ? 'Explain ONLY the selected code, line by line, simply.' : 'Explain what this file does, simply, top to bottom.', 'explain')) return;
 
-    // offline: structural walkthrough
     const code = sel || C.currentCode();
     const facts = [];
     const has = (re) => re.test(code);
     if (has(/\bprint\s*\(|console\.log/)) facts.push('• It **prints** messages to the output panel.');
-    if (has(/\binput\s*\(/)) facts.push('• It **asks the user questions** with `input()` — answers come from the Program input tab.');
+    if (has(/\binput\s*\(/)) facts.push('• It **asks questions** with `input()` — answers come from the Program input tab.');
     if (has(/\b(let|const|var)\s+\w+\s*=|^\s*\w+\s*=\s*[^=]/m)) facts.push('• It stores values in **variables** (labeled boxes).');
-    if (has(/\bif\b/)) facts.push('• It makes **decisions** with `if` — different lines run in different situations.');
+    if (has(/\bif\b/)) facts.push('• It makes **decisions** with `if`.');
     if (has(/\bfor\b|\bwhile\b/)) facts.push('• It **repeats** work with a loop.');
-    if (has(/\bdef\s+\w+|function\s+\w+|=>/)) facts.push('• It defines **functions** — reusable mini-programs with names.');
-    if (has(/\[.*\]|\.push\(|\.append\(/s)) facts.push('• It uses **lists/arrays** to hold several values at once.');
+    if (has(/\bdef\s+\w+|function\s+\w+|=>/)) facts.push('• It defines **functions** — reusable mini-programs.');
+    if (has(/\[.*\]|\.push\(|\.append\(/s)) facts.push('• It uses **lists/arrays** to hold several values.');
     if (has(/<[a-z]+[^>]*>/i)) facts.push('• It\'s **HTML** — tags that build a web page.');
     C.coachSay(facts.length
-      ? `Here's the shape of ${sel ? 'that selection' : 'this file'}:\n\n${facts.join('\n')}\n\nWant detail on one part? Select just that part and press "Explain this code" again — or ask me directly!`
-      : 'I can see the file, but my offline brain only recognizes the basics here. Select a smaller piece, or add an AI key in **Setup** for full explanations!', 'explain');
+      ? `Here's the shape of ${sel ? 'that selection' : 'your code'}:\n\n${facts.join('\n')}\n\nWant more depth on one part? Select just that part and ask again.`
+      : 'My offline brain only spots the basics here. Select a smaller piece, or add an AI key in **Setup** for full explanations.', 'explain');
   };
 
   C.coachExplainError = async function () {
@@ -222,7 +233,7 @@ Your job is to TEACH, not to do the work. Rules:
     if (await askPip('Explain the error from my last run in plain English and how to fix it.', 'explain')) return;
     const err = C.translateError(run.stderr);
     if (err) C.coachSay(`**${err.title}**\n\n${err.why}\n\n**How to fix it:** ${err.fix}`, 'explain');
-    else C.coachSay(`Here's the raw message:\n\`\`\`\n${run.stderr.slice(-400)}\n\`\`\`\nRead the **last line first** — that's the actual problem. The line number tells you where to look. Ask me about any word in it!`, 'explain');
+    else C.coachSay(`Here's the raw message:\n\`\`\`\n${run.stderr.slice(-400)}\n\`\`\`\nRead the **last line first** — that's the real problem. The line number tells you where to look.`, 'explain');
   };
 
   C.coachWhatNext = async function () {
@@ -234,37 +245,27 @@ Your job is to TEACH, not to do the work. Rules:
       return;
     }
     const next = C.nextLessonSuggestion();
-    if (next) C.coachSay(`Next up I'd try **${next.lesson.title}** in the ${next.pack.name} path — it builds right on what you just did. It's waiting in the Learn tab.`);
-    else C.coachSay('You\'ve finished every lesson — amazing. Time to **Build**: pick a template in the Build tab and make it your own. That\'s how real programmers grow.');
+    if (next) C.coachSay(`Next up I'd try **${next.lesson.title}** in the ${next.pack.name} path — it builds right on what you just did.`);
+    else C.coachSay('You\'ve finished every lesson — amazing. The **practice problems** and the **Build** templates are where it sticks.');
   };
-
-  // ---------- stuck detection entry ----------
 
   C.coachOfferHelp = function (friendly) {
     C.coachOpen();
-    C.setMascot('coach-mascot', 'oops');
-    setTimeout(() => C.setMascot('coach-mascot', 'happy'), 4000);
     C.coachSay(friendly
-      ? `I noticed this one's being stubborn: **${friendly.title}**. Totally normal — want a **Hint**, or should I **suggest a fix**? The buttons below are ready.`
-      : 'That error has come back a few times — happens to every single programmer. Want me to take a look? Try **Hint** or **Suggest fix** below.', 'pip noticed');
+      ? `That one's being stubborn: **${friendly.title}**. Totally normal — want a **Hint**, or should I **suggest a fix**? The buttons below are ready.`
+      : 'That error has come back a few times — happens to every programmer. Try **Hint** or **Suggest fix** below.', 'pip noticed');
   };
 
-  // ---------- free questions ----------
+  // ---------------- free questions ----------------
 
   async function answer(q) {
     if (await askPip(q)) return;
-    // offline: match concepts by keyword
     const ql = q.toLowerCase();
     const hits = Object.values(C.CONCEPTS).filter((c) =>
-      ql.includes(c.name.toLowerCase().split(' ')[0].replace(/[^a-z]/g, '')) ||
       c.name.toLowerCase().split(/[ /(]/).some((w) => w.length > 3 && ql.includes(w)));
-    if (hits.length) {
-      C.coachSay(`**${hits[0].name}**\n\n${hits[0].text}`);
-    } else if (/error|broke|wrong|fix|stuck|help/.test(ql)) {
-      C.coachExplainError();
-    } else {
-      C.coachSay('Great question! My built-in brain covers the basics — try asking about **variables, loops, functions, lists, if statements, errors or debugging**.\n\nFor everything else, add an AI key in **Setup** and I get a much bigger brain.');
-    }
+    if (hits.length) C.coachSay(`**${hits[0].name}**\n\n${hits[0].text}`);
+    else if (/error|broke|wrong|fix|stuck|help/.test(ql)) C.coachExplainError();
+    else C.coachSay('My built-in brain covers the basics — ask about **variables, loops, functions, lists, if statements, errors or debugging**.\n\nFor everything else, add an AI key in **Setup** and I get much smarter.');
   }
 
 })(window.Codley);
